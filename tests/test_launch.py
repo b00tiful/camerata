@@ -1,0 +1,116 @@
+from unittest import TestCase
+from unittest.mock import patch
+from launch import parse_snapshot, snapshot
+
+
+class SnapshotTests(TestCase):
+    def test_minimal_payload(self):
+        agent = {"paneKey": "pane-1", "state": "working", "agent": "codex",
+                 "title": "[look:111120] A", "lastReply": "private", "lastPrompt": "private",
+                 "stateStartedAt": 1768888099684, "task": {"title": "Task", "text": "private"}}
+        row = {"worktreeId": "W", "displayName": "example", "agents": [agent]}
+        data = parse_snapshot({"result": {"worktrees": [row], "truncated": True}})
+        self.assertIn("warning", data)
+        self.assertNotIn("private", str(data))
+        self.assertEqual(data["rooms"][0]["agents"][0]["sessionId"], "pane-1")
+        self.assertEqual(data["rooms"][0]["agents"][0]["stateStartedAt"], 1768888099684)
+        self.assertEqual(data["rooms"][0]["agents"][0]["task"], {"title": "Task"})
+        self.assertEqual(data["rooms"][0]["name"], "example")
+
+    def test_error(self):
+        self.assertIn("error", parse_snapshot({"ok": False, "error": {"code": "offline"}}))
+        with self.assertRaises(ValueError):
+            parse_snapshot({"ok": True, "result": {}})
+        self.assertEqual(parse_snapshot({"result": {"rows": []}}), {"rooms": []})
+
+    @patch("launch.subprocess.run")
+    def test_cli(self, run):
+        run.return_value.stdout = '{"ok":true,"result":{"rows":[]}}'
+        self.assertEqual(snapshot(), {"rooms": []})
+        self.assertEqual(run.call_args.args[0][1:], ["worktree","ps","--limit","500","--json"])
+        run.assert_called_once()
+
+    
+    def test_new_cli_parent_and_status(self):
+        from launch import Signals
+        src = Signals()
+        row = {"worktreeId": "w", "agents": [
+            {"paneKey": "lead", "orcaSessionId": "root", "agentType": "codex", "state": "working",
+             "conversationName": "Ship", "prompt": "not-for-ui", "lastAssistantMessage": "private"},
+            {"paneKey": "a", "parentPaneKey": "lead", "orcaSessionId": "A", "state": "working",
+             "agentType": "claude", "programStatus": {"message": "Testing"}, "toolName": "Bash",
+             "taskTitle": "Render", "mainAgent": {"outcome": "failure", "stateStartedAt": 10}},
+            {"paneKey": "b", "parentPaneKey": "lead", "orcaSessionId": "B", "state": "done"}]}
+        raw = {"worktrees": [row]}
+        data = parse_snapshot(raw, src)
+        self.assertNotIn("private", str(data))
+        self.assertNotIn("not-for-ui", str(data))
+        lead, aide, _ = data["rooms"][0]["agents"]
+        self.assertEqual(lead["role"], "lead")
+        self.assertEqual(aide["parentId"], "root")
+        self.assertNotIn("parentId", lead)
+        self.assertEqual(lead["title"], "Ship")
+        self.assertEqual(aide["role"], "aide")
+        self.assertEqual(aide["title"], "Render")
+        self.assertEqual(aide["note"], "Testing")
+        self.assertEqual(aide["tool"], "Bash")
+        self.assertTrue(aide["failure"])
+        row["agents"].reverse()
+        src.quotes = True
+        src.room = "wrong-room"
+        self.assertNotIn("private", str(parse_snapshot(raw, src)))
+        src.room = "w"
+        _, aide, lead = parse_snapshot(raw, src)["rooms"][0]["agents"]
+        self.assertEqual(aide["role"], "aide")
+        self.assertEqual(lead["note"], "private")
+        row["agents"][-1]["lastAssistantMessage"] = "Bearer something"
+        self.assertFalse(parse_snapshot(raw, src)["rooms"][0]["agents"][-1]["note"])
+
+    def test_model_mapping_and_bounded_terminal_signals(self):
+        from launch import Signals, screen_signals
+        self.assertEqual(screen_signals(["red", "exit code 0", "exit code: 0"]), {})
+        self.assertEqual(screen_signals(["exit code: 1"] + [""]*60), {})
+        src=Signals(terminals=True)
+        src.room="w"
+        data={"worktrees":[{"worktreeId":"w","agents":[{"address":"term_t","hasLivePty":True}]},
+                           {"worktreeId":"other","agents":[{"address":"term_u","hasLivePty":True}]}]}
+        providers={"workers":[{"agentTerminalHandle":"term_t","projection":{"provider":{"model":"worker-model"}}}]}
+        screen={"terminal":{"source":"screen","tail":["effort: high","Process exited with code 3","private"]}}
+        with patch.object(src,"query",side_effect=[providers,screen]) as query:
+            result=parse_snapshot(data,src)
+            self.assertEqual(query.call_count,2)
+            self.assertNotIn("term_u",str(query.mock_calls))
+        self.assertNotIn("private",str(result))
+        actual=result["rooms"][0]["agents"][0]
+        self.assertEqual((actual["model"],actual["effort"],actual["failure"]),("worker-model","high","exit-3"))
+        self.assertEqual(result["rooms"][1]["agents"][0]["effort"],"")
+
+    def test_branches_of_one_repository_share_a_room(self):
+        def row(i, host, branch, main, agents, repo="R", **more):
+            return dict({"worktreeId": i, "repoId": repo, "repo": "alpha", "hostId": host, "displayName": i, "path": "/w/" + i,
+                         "branch": "refs/heads/" + branch, "isMainWorktree": main, "agents": agents}, **more)
+        one, two = ({"paneKey": k, "address": "term_" + k, "hasLivePty": True, "state": "working"} for k in "ab")
+        rows = [row("w1", "local", "fix", False, [one]), row("w0", "local", "trunk", True, [two, dict(one)]),
+                row("far", "ssh:box", "main", True, [dict(one, paneKey="c", address="term_c")]),
+                row("notes", "local", "", False, [], repo="", workspaceKind="folder")]
+        home, far, notes = parse_snapshot({"result": {"worktrees": rows}})["rooms"]
+        self.assertEqual((home["id"], home["name"], home["members"]), ("w0", "alpha", ["w1", "w0"]))
+        self.assertEqual([(a["handle"], a["branch"]) for a in home["agents"]], [("term_a", "fix"), ("term_b", "trunk")])
+        # A terminal on another host cannot be read from here, so the window does not offer it.
+        self.assertEqual([a["handle"] for a in far["agents"]], [None])
+        self.assertEqual(notes["agents"], [])
+
+    def test_viewer_names_the_reason_and_drops_drafts(self):
+        from launch import read_screen
+        calls = []
+
+        def query(*args):
+            calls.append(args)
+            return {"terminal": reply}
+        reply = {"source": "screen", "tail": ["x" * 2000] * 90, "draft": "unsent"}
+        result = read_screen("term_a", query)
+        self.assertEqual((list(result), len(result["lines"]), len(result["lines"][0])), (["lines"], 60, 1400))
+        self.assertEqual(calls, [("terminal", "read", "--terminal", "term_a", "--limit", "60", "--screen")])
+        reply = {"source": "screen-unavailable", "tail": ["older text"]}
+        self.assertEqual(read_screen("term_a", query), {"reason": "screen"})
+        self.assertEqual(read_screen("term_a", lambda *_: {}), {"reason": "error"})
