@@ -43,6 +43,46 @@ async function boot(orca,storage={},code=source){
 }
 const submit={preventDefault:nop}
 const settle=async()=>{for(let i=0;i<6;i++)await new Promise(setImmediate)}
+// Card → button → the whole hub → a click. The trade stays, the former owner makes room.
+async function workplace(){
+  const store={},{el,env,document,events}=await boot(null,store),seats=el.stage.children.filter(e=>e.className==='seat')
+  const saved=()=>JSON.parse(Object.values(store)[0]).config['demo:caravel'].people,hero=i=>el.buttons.children[i]
+  assert.equal(seats.length,18);assert.ok(seats.every(e=>e.hidden))
+  const open=i=>hero(i).onclick()
+  open(1);assert.match(el.post.textContent,/^Рабочее место: Большой зал · место 2 · Авто$/)
+  assert.equal(el.release.hidden,true);const job=el.job.value
+  el.nickname.value='Маг';el.assign.onclick()
+  assert.equal(el.editor.open,false);assert.equal(el.picker.hidden,false);assert.match(el.pickerText.textContent,/^Маг: /)
+  assert.equal(seats.filter(e=>!e.hidden).length,18);assert.ok(parseInt(el.zoom.textContent)<60)
+  seats[14].onpointerenter();assert.match(seats[14].children[0].textContent,/^Обсерватория · место 2\nСвободно$/)
+  seats[14].onclick();await settle()
+  assert.equal(el.picker.hidden,true);assert.ok(seats.every(e=>e.hidden));assert.equal(el.zone.value,'3')
+  const [key]=Object.keys(saved());assert.equal(saved()[key].place,14);assert.equal(saved()[key].alias,'Маг')
+  open(1);assert.match(el.post.textContent,/Обсерватория · место 2$/);assert.equal(el.job.value,job);assert.equal(el.release.hidden,false)
+  // Saving the card keeps the place, Escape leaves it, "Auto" gives it back.
+  el.profile.onsubmit(submit);await settle();assert.equal(saved()[key].place,14)
+  open(1);el.assign.onclick();events.keydown({key:'Escape'});await settle()
+  assert.equal(el.picker.hidden,true);assert.equal(saved()[key].place,14)
+  // Somebody else takes the place.
+  open(0);el.assign.onclick();seats[14].onclick();await settle()
+  assert.equal(saved()[key].place,undefined);assert.equal(Object.values(saved()).filter(p=>p.place===14).length,1)
+  open(0);el.release.onclick();assert.match(el.post.textContent,/Авто$/);el.profile.onsubmit(submit);await settle()
+  assert.ok(Object.values(saved()).every(p=>p.place===undefined))
+  // The two command seats belong to roles.
+  open(6);assert.equal(el.assign.disabled,true);assert.match(el.post.textContent,/Командный стол/)
+  el.duty.value='crew';el.duty.onchange();assert.equal(el.assign.disabled,false);el.editor.close()
+  // Another project ends the choice.
+  open(1);el.assign.onclick();el.rooms.onchange({target:{value:'vault'}});assert.equal(el.picker.hidden,true)
+  // Settings from before 0.6: a companion that was merely missing arrives, a chosen one stays.
+  const {hash}=env.Hall,old={edition:4,speed:24,demos:env.Hall.demoRooms(),demo:'meridian',config:{'demo:meridian':{people:{}}}},people=old.config['demo:meridian'].people
+  const ids=old.demos[1].agents.map(a=>hash(a.id)),lacking=ids.find(k=>k%4),chosen=ids.find(k=>k%4===0)
+  people[lacking]={charm:0};if(chosen)people[chosen]={charm:0}
+  const name=Object.keys(store)[0],kept={[name]:JSON.stringify(old)},again=await boot(null,kept)
+  again.el.lang.value='ru';again.el.lang.onchange();await settle()
+  const now=JSON.parse(kept[name]).config['demo:meridian'].people
+  assert.equal(now[lacking].charm,undefined);if(chosen)assert.equal(now[chosen].charm,0)
+  assert.equal(JSON.parse(kept[name]).edition,5)
+}
 // One room per repository, a visible reason for every gap and a viewer that never mixes agents.
 async function grouped(){
   const subs={},hash=(await boot(null)).env.Hall.hash
@@ -182,9 +222,10 @@ async function main(){
   assert.equal(scene.crash,null)
   assert.equal(scene.speech,null)
   const active=env.Hall.roster(env.Hall.demoRooms()[0],{})
-  for(let f=0;f<=300;f++)for(const a of active)art.advance(a,f/24,1/24)
+  let errands=0
+  for(let f=0;f<=24*60;f++)for(const a of active){art.advance(a,f/24,1/24);if(a===active[0]&&['errand','curio'].includes(a.dest.activity)&&!a.walking)errands++}
   assert.equal(active[6].x,733);assert.equal(active[7].x,801)
-  assert.equal(active[0].state,'working');assert.equal(active[0].y,571)
+  assert.equal(active[0].state,'working');assert.ok(errands>10)
   scene.order(35,active,'captain')
   for(let f=0;f<55;f++)scene.step(active,35+f/24,1/24,always,true)
   assert.ok(scene.refreshment)
@@ -273,6 +314,7 @@ async function main(){
   live.el.demo.onclick();assert.equal(live.el.size.textContent,10)
   assert.ok(calls.every(c=>['workspace.readContext','agents.list','plugin.request','storage.get','storage.set'].includes(c)))
   assert.match(live.el.notice.textContent,/^$|открытая ветка/)
+  await workplace()
   await grouped()
   const packed=fs.readFileSync(path.resolve(panel,'../../hearth.html'),'utf8')
   const inline=[...packed.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n')
@@ -282,19 +324,24 @@ async function main(){
   assert.equal(demo.el.size.textContent,20)
   demo.el.crew.children[0].children[0].onclick()
   assert.equal(demo.el.zone.value,'0')
-  // Six clickable places: gate, orrery, bellows, cat and two clearings. Static mode only explains itself.
+  // Seven clickable places: team board, gate, orrery, bellows, cat and two clearings. Static mode only explains itself.
   const pack=await boot(null,{},inline),spots=pack.el.stage.children.filter(e=>e.className==='hotspot')
-  assert.equal(spots.length,6)
-  assert.deepEqual(spots.map(e=>e.title),['Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды'])
+  assert.equal(spots.length,7)
+  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды'])
+  // The large board shows the whole team, ties the strings and leads back to the map.
+  spots[0].onclick();assert.equal(pack.el.plan.open,true)
+  const notes=[...pack.el.chiefs.children,...pack.el.lanes.children.flatMap(lane=>lane.children.filter(e=>/^note/.test(e.className)))]
+  assert.equal(notes.length,pack.el.size.textContent);assert.ok(pack.el.insights.children.length>=4)
+  notes[2].onpointerenter();notes[2].onpointerleave();notes[2].onclick();assert.equal(pack.el.plan.open,false)
   pack.el.zoom.onclick();assert.ok(spots.every(e=>e.hidden));pack.el.zoom.onclick();assert.equal(spots[0].hidden,false)
   spots.forEach(e=>e.onclick());assert.equal(pack.el.sceneNote.hidden,true)
   // The bellows stand in the guild only, so other themes put this target on the fireplace.
-  const firePlace=region=>{pack.nav[region].onclick();pack.el.zone.value='1';pack.el.zone.onchange();return spots[2].style.transform}
+  const firePlace=region=>{pack.nav[region].onclick();pack.el.zone.value='1';pack.el.zone.onchange();return spots[3].style.transform}
   assert.notEqual(firePlace(0),firePlace(1));assert.equal(firePlace(1),firePlace(2));pack.nav[0].onclick()
   pack.el.lang.value='en';pack.el.lang.onchange()
-  assert.equal(pack.el.rooms.children[0].text,'Caravel');assert.equal(spots[3].title,'Pet the cat')
+  assert.equal(pack.el.rooms.children[0].text,'Caravel');assert.equal(spots[4].title,'Pet the cat');assert.equal(spots[0].title,'Look at the team board')
   assert.equal(pack.el.buttons.children[1].children[0].textContent,'Luna')
-  pack.el.speed.value='0';pack.el.speed.onchange();spots[1].onclick()
+  pack.el.speed.value='0';pack.el.speed.onchange();spots[2].onclick()
   assert.equal(pack.el.sceneNote.hidden,false);assert.equal(pack.el.sceneNote.textContent,'Select a frame rate')
   // Every interface string and sample line has an English entry.
   const text=pack.env.GuildText,cyrillic=/[А-Яа-яЁё]/,skip=['Язык / Language','Русский / English']

@@ -1,3 +1,6 @@
+import json
+import tempfile
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 from launch import parse_snapshot, snapshot
@@ -114,3 +117,43 @@ class SnapshotTests(TestCase):
         reply = {"source": "screen-unavailable", "tail": ["older text"]}
         self.assertEqual(read_screen("term_a", query), {"reason": "screen"})
         self.assertEqual(read_screen("term_a", lambda *_: {}), {"reason": "error"})
+
+
+class SessionLogTests(TestCase):
+    def log(self, *rows):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "log.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    def test_newest_reply_of_the_agent_itself(self):
+        from launch import claude_facts, last_record
+        path = self.log({"type": "assistant", "effort": "xhigh", "message": {"model": "claude-opus-5-6", "content": "private"}},
+                        {"type": "user", "message": "x" * 5000},
+                        {"type": "assistant", "isSidechain": True, "message": {"model": "claude-haiku-5-5"}},
+                        {"type": "assistant", "message": {"model": "<synthetic>"}})
+        for block in (64, 700, 1 << 18):
+            self.assertEqual(last_record(path, b'"type": "assistant"', claude_facts, block), ("claude-opus-5-6", "xhigh"))
+
+    def test_codex_turn(self):
+        from launch import codex_facts, last_record
+        path = self.log({"type": "turn_context", "payload": {"model": "gpt-6.3-astra", "effort": "high"}}, {"type": "event_msg"})
+        self.assertEqual(last_record(path, b'"turn_context"', codex_facts), ("gpt-6.3-astra", "high"))
+        self.assertIsNone(last_record(self.log({"type": "event_msg"}), b'"turn_context"', codex_facts))
+
+    def test_labels_are_short_and_plain(self):
+        from launch import labels
+        self.assertIsNone(labels("<b>x</b>", "high"))
+        self.assertIsNone(labels(None, "high"))
+        self.assertEqual(labels("gpt-6", "a" * 40), ("gpt-6", "a" * 20))
+
+    def test_rooms_prefer_the_own_log(self):
+        from launch import Signals
+        source = Signals()
+        source.query = lambda *args: {}
+        row = {"worktreeId": "w", "agents": [{"paneKey": "p", "address": "T", "state": "working"}]}
+        with patch("launch.session_models", return_value={"T": ("claude-opus-5-6", "max")}) as logs:
+            agent = parse_snapshot({"result": {"worktrees": [row]}}, source)["rooms"][0]["agents"][0]
+        self.assertEqual(logs.call_args.args[0], {"T"})
+        self.assertEqual((agent["model"], agent["effort"]), ("claude-opus-5-6", "max"))

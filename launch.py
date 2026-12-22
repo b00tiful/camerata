@@ -65,6 +65,106 @@ def screen_signals(lines):
     return info
 
 
+def last_record(path, mark, read, block=256 * 1024, reach=24 * 1024 * 1024):
+    """Newest JSON line that `read` accepts. Goes from the end of the file and stops there."""
+    with open(path, "rb") as log:
+        at, rest = log.seek(0, os.SEEK_END), b""
+        stop = max(0, at - reach)
+        while at > stop:
+            size = min(block, at - stop)
+            at -= size
+            log.seek(at)
+            text = log.read(size) + rest
+            cut = text.find(b"\n") if at > stop else -1
+            if at > stop and cut < 0:
+                rest = text
+                continue
+            rest, rows = text[:cut + 1], text[cut + 1:].split(b"\n")
+            for row in reversed(rows):
+                if mark in row:
+                    try:
+                        facts = read(json.loads(row))
+                    except (ValueError, AttributeError):
+                        continue
+                    if facts:
+                        return facts
+    return None
+
+
+def labels(model, effort):
+    """Two short labels or nothing. No other part of a record leaves this function."""
+    model, effort = (v if isinstance(v, str) and re.fullmatch(r"[\w.:\-\[\] /]{1,55}", v) else "" for v in (model, effort))
+    return (model, effort[:20]) if model else None
+
+
+def claude_facts(row):
+    # Error notices are signed "<synthetic>" and helpers have their own model.
+    if row.get("type") == "assistant" and not row.get("isSidechain"):
+        return labels(mapping(row.get("message")).get("model"), row.get("effort"))
+
+
+def codex_facts(row):
+    if row.get("type") == "turn_context":
+        return labels(mapping(row.get("payload")).get("model"), mapping(row.get("payload")).get("effort"))
+
+
+def own_session(proc):
+    """Session log of one agent process, and the labels it was started with."""
+    argv = (proc / "cmdline").read_bytes().decode("utf-8", "ignore").split("\0")
+    kind = next((n for n in map(os.path.basename, argv[:2]) if n in ("claude", "codex")), "")
+    if not kind:
+        return None
+    given = {k: argv[i + 1] for i, k in enumerate(argv[:-1]) if k in ("--model", "-m", "--effort")}
+    started = labels(given.get("--model") or given.get("-m"), given.get("--effort"))
+    path = None
+    if kind == "claude":
+        base = Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        try:
+            session = str(json.loads((base / "sessions" / (proc.name + ".json")).read_text()).get("sessionId"))
+        except (OSError, ValueError, AttributeError):
+            session = ""
+        if re.fullmatch(r"[\w-]{8,80}", session):
+            path = next(base.glob("projects/*/" + session + ".jsonl"), None)
+        return path, b'"type":"assistant"', claude_facts, started
+    # Codex keeps its logs open. Those of its helpers name a parent in the first line.
+    logs = {os.path.realpath(f) for f in (proc / "fd").iterdir()}
+    for log in sorted((f for f in logs if re.search(r"/rollout-[^/]+\.jsonl$", f)), key=os.path.getmtime, reverse=True):
+        with open(log, "rb") as f:
+            if b'"parent_thread_id"' not in f.readline(4096):
+                path = log
+                break
+    return path, b'"turn_context"', codex_facts, started
+
+
+def session_models(handles, seen):
+    """Model and effort by terminal, from the logs of agents that run on this computer."""
+    result = {}
+    for proc in Path("/proc").iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            found = own_session(proc)
+            if not found:
+                continue
+            # One variable of the environment names the terminal. The rest is not kept.
+            handle = next((v[21:].decode() for v in (proc / "environ").read_bytes().split(b"\0")
+                           if v.startswith(b"ORCA_TERMINAL_HANDLE=")), "")
+            if handle not in handles:
+                continue
+            path, mark, read, started = found
+            facts = None
+            if path:
+                stamp = os.stat(path)
+                key = (str(path), stamp.st_size, stamp.st_mtime_ns)
+                facts = seen[handle][1] if seen.get(handle, ("",))[0] == key else last_record(path, mark, read)
+                seen[handle] = (key, facts)
+            if facts or started:
+                result[handle] = facts or started
+        except (OSError, ValueError, UnicodeError):
+            continue
+    return result
+
+
 class Signals:
     """Refresh metadata at most once a minute. Sample only the selected room."""
     def __init__(self, terminals=False):
@@ -72,6 +172,7 @@ class Signals:
         self.room = ""
         self.quotes = False
         self.roles, self.models, self.screen = {}, {}, {}
+        self.sessions, self.logs = {}, {}
         self.next_models = self.index = 0
 
     @staticmethod
@@ -97,6 +198,7 @@ class Signals:
                     if handle and handle in addresses:
                         provider = mapping(mapping(w.get("projection")).get("provider"))
                         self.models[handle] = (field(provider, "model"), field(provider, "effort"))
+        self.sessions = session_models(addresses - {""}, self.logs) if any(addresses) else {}
         if self.terminals and self.room:
             handles = [field(a, "address") for w in rows if isinstance(w, dict) and
                        field(w, "worktreeId", "workspaceId", "id") == self.room
@@ -180,7 +282,7 @@ def parse_snapshot(payload, signals=None):
                 continue
             task = a.get("task")
             handle = field(a, "address")
-            model, effort = signals.models.get(handle, ("", "")) if signals else ("", "")
+            model, effort = (signals.sessions.get(handle) or signals.models.get(handle, ("", ""))) if signals else ("", "")
             screen = signals.screen.get(handle, {}) if signals and signals.room == identity else {}
             status, main = mapping(a.get("programStatus")), mapping(a.get("mainAgent"))
             message = field(status, "message")

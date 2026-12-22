@@ -1,6 +1,6 @@
 // Headless scene check for Linux with gjs and Cairo. Run from the repository root.
 const C=imports.cairo, GLib=imports.gi.GLib;
-const source=['model','world','life','creatures','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
+const source=['model','world','paths','life','creatures','curios','folk','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
 const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife}')();
 function color(c){
   return [c.slice(1,3),c.slice(3,5),c.slice(5,7),c.slice(7,9)||'ff'].map(n=>parseInt(n,16)/255);
@@ -25,6 +25,7 @@ function render(room,t,path){
   for(const a of actors)game.Atelier.advance(a,t,0,true);
   const scene=new game.GuildLife.Scene();
   scene.observe(actors,actors,true,t);
+  scene.step(actors,t,0,view,false);
   game.Atelier.draw(g,actors,t,room.region,view,null,scene);
   surface.writeToPNG(path);
   ctx.$dispose();
