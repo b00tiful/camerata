@@ -3,6 +3,7 @@
 import gi
 import json
 import time
+import sys
 from pathlib import Path
 
 import psutil
@@ -21,7 +22,7 @@ window.add(view)
 view.get_settings().set_enable_html5_local_storage(False)
 view.get_settings().set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.NEVER)
 proc = psutil.Process()
-cases = iter([('caravel', 12), ('caravel', 24), ('caravel', 48), ('vault', 24), ('vault', 6), ('vault', 0)])
+cases = (case for case in [('caravel', 12), ('caravel', 24), ('caravel', 48), ('vault', 24), ('vault', 6), ('vault', 0)] if not sys.argv[1:] or case[0] in sys.argv[1:])
 failed = True
 
 
@@ -97,7 +98,7 @@ def ready(v, event):
 
 
 view.connect('load-changed', ready)
-view.load_uri(Path(__file__).resolve().parents[1].joinpath('hearth.html').as_uri())
+view.load_uri(Path(__file__).resolve().parents[1].joinpath('camerata.html').as_uri())
 window.show_all()
 GLib.timeout_add(75000, Gtk.main_quit)
 Gtk.main()

@@ -12,5 +12,5 @@ const portable=file.replace('<link rel="stylesheet" href="type.css">','')
     return '<script>'+source+'</script>'
   })
 if(/<(script|link|img) [^>]*(src|href)=/.test(portable))throw Error('Unexpected external resource')
-fs.writeFileSync(path.join(root,'hearth.html'),portable)
-console.log('hearth.html · '+Math.round(Buffer.byteLength(portable)/1024)+' KiB')
+fs.writeFileSync(path.join(root,'camerata.html'),portable)
+console.log('camerata.html · '+Math.round(Buffer.byteLength(portable)/1024)+' KiB')

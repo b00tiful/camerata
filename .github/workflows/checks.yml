@@ -1,0 +1,30 @@
+name: Camerata
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -s tests -v
+      - run: node scripts/pack.cjs
+      - run: git diff --exit-code -- camerata.html
+      - run: node tests/app.cjs
+      - run: node tests/motion.cjs
+      - run: node tests/scenery.cjs
+      - run: node tests/service.cjs
+      - run: node tests/world.cjs
+      - run: node tests/light.cjs

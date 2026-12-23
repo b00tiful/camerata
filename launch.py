@@ -1,17 +1,18 @@
 #!/usr/bin/python3
-"""Linux desktop window. No HTTP listener, no API token, no agent input."""
+"""Orca viewer for GTK, browsers and desktop app windows."""
 import argparse
 import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 import subprocess
 import threading
 import time
 import re
 
 ROOT = Path(__file__).resolve().parent
-CLI = os.getenv("ORCA_CLI_COMMAND") or ("orca-dev" if os.getenv("ORCA_DEV_REPO_ROOT") else "orca-ide")
+CLI = os.getenv("ORCA_CLI_COMMAND") or ("orca-dev" if os.getenv("ORCA_DEV_REPO_ROOT") else ("orca-ide" if sys.platform.startswith("linux") else "orca"))
 
 
 def field(row, *keys):
@@ -205,6 +206,8 @@ def own_session(proc):
 def session_models(handles, seen):
     """Model and effort by terminal, from the logs of agents that run on this computer."""
     result = {}
+    if not Path("/proc/self/environ").exists(): # other systems do not tell this way
+        return result
     for proc in Path("/proc").iterdir():
         if not proc.name.isdigit():
             continue
@@ -246,7 +249,7 @@ class Signals:
         try:
             res = subprocess.run([CLI, *args, "--environment", "local", "--json"], timeout=3,
                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                 text=True, check=False, cwd=ROOT)
+                                 text=True, encoding="utf-8", check=False, cwd=ROOT)
             return mapping(json.loads(res.stdout).get("result"))
         except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
             return {}
@@ -345,6 +348,10 @@ def parse_snapshot(payload, signals=None):
         project_name = field(project, "name", "displayName") if isinstance(project, dict) else field(row, "projectName", "project", "repoName")
         label = field(row, "displayName", "name", "workspaceName", "branch") or project_name or ("Orca " + str(i+1))
         identity = field(row, "worktreeId", "workspaceId", "id", "path") or label
+        repo = field(row, "repoId", "projectId")
+        if repo and row.get("workspaceKind") != "folder":
+            # The same key as in the plugin. It stays when another checkout becomes the main one.
+            identity = "repo:" + (field(row, "hostId") or "local") + ":" + repo
         if project_name and row['grouped']:
             label = project_name
         elif project_name and project_name != label:
@@ -384,6 +391,7 @@ def parse_snapshot(payload, signals=None):
                 "tool": field(a, "toolName")[:30], "note": brief(message), "failure": error,
                 "source": "Orca CLI", "branch": field(a,"branch"),
                 "handle": handle if a.get("localHost") and a.get("hasLivePty") and re.fullmatch(r"term_[\w-]+",handle) else None,
+                "paneKey": field(a, "paneKey"),
                 "sessionId": field(a, "sessionId", "orcaSessionId", "agentSessionId", "paneKey", "terminalId") or "slot-" + str(j),
                 "agent": field(a, "agent", "agentType", "type", "provider") or "Агент",
                 "title": field(a, "taskTitle", "title", "conversationName", "displayName", "paneTitle", "terminalTitle")[:220],
@@ -426,7 +434,7 @@ def snapshot(signals=None):
     try:
         result = subprocess.run([CLI, "worktree", "ps", "--limit", "500", "--json"],
                                 timeout=6, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                text=True, check=False, cwd=ROOT)
+                                text=True, encoding="utf-8", check=False, cwd=ROOT)
         if not result.stdout.strip():
             return {"error": "Orca не ответила. Проверь, запущена ли IDE."}
         return parse_snapshot(json.loads(result.stdout), signals)
@@ -449,8 +457,8 @@ def run(demo, interval, terminals=False):
         gi.require_version("WebKit2", "4.0")
     from gi.repository import Gdk, GLib, Gtk, WebKit2
     if not Gtk.init_check()[0]:
-        raise SystemExit("Нет доступа к графическому сеансу. Для демо открой hearth.html в браузере.")
-    window = Gtk.Window(title="Очаг · Мастерская агентов")
+        raise SystemExit("Нет доступа к графическому сеансу. Для демо открой camerata.html в браузере.")
+    window = Gtk.Window(title="Камерата · Мастерская агентов")
     window.set_default_size(1280, 900)
     window.set_size_request(320, 270)
     window.connect("destroy", Gtk.main_quit)
@@ -471,7 +479,7 @@ def run(demo, interval, terminals=False):
         allowed.clear()
         allowed.update({r['id']:{a['handle'] for a in r['agents'] if a.get('handle')} for r in data.get('rooms',[])})
         if active and not minimized and view.get_uri() == url:
-            view.evaluate_javascript("window.hearthData?.(" + json.dumps(data) + ")", -1, None, None, None)
+            view.evaluate_javascript("window.hallData?.(" + json.dumps(data) + ")", -1, None, None, None)
         return False
 
     def refresh():
@@ -510,7 +518,7 @@ def run(demo, interval, terminals=False):
             except (ValueError, TypeError, KeyError):
                 return
             def answer(data):
-                view.evaluate_javascript("window.hearthLines?.(" + str(n) + "," + json.dumps(data) + ")",
+                view.evaluate_javascript("window.hallLines?.(" + str(n) + "," + json.dumps(data) + ")",
                                          -1, None, None, None)
             # Only agents of the open room, exactly as the last snapshot listed them.
             if handle not in allowed.get(room, set()):
@@ -543,7 +551,7 @@ def run(demo, interval, terminals=False):
         now = bool(event.new_window_state & Gdk.WindowState.ICONIFIED)
         if now != minimized:
             minimized = now
-            view.evaluate_javascript("window.hearthHidden?.(" + json.dumps(now) + ")", -1, None, None, None)
+            view.evaluate_javascript("window.hallHidden?.(" + json.dumps(now) + ")", -1, None, None, None)
             if not minimized:
                 refresh()
         return False
@@ -556,8 +564,8 @@ def run(demo, interval, terminals=False):
         return False
 
     if not demo:
-        manager.register_script_message_handler("hearth")
-        manager.connect("script-message-received::hearth", message)
+        manager.register_script_message_handler("hall")
+        manager.connect("script-message-received::hall", message)
         GLib.timeout_add_seconds(interval, refresh)
     window.connect("window-state-event", on_state)
     view.connect("decide-policy", decide)
@@ -570,9 +578,19 @@ def run(demo, interval, terminals=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Очаг — окно с персонажами Orca")
+    parser = argparse.ArgumentParser(description="Камерата — окно с персонажами Orca")
     parser.add_argument("--demo", action="store_true", help="Демо без вызова Orca")
     parser.add_argument("--interval", type=int, default=10, help="Интервал обновления Orca в секундах (от 5)")
     parser.add_argument("--terminal-signals", action="store_true", help="Читать метки модели и явные коды выхода с экранов терминалов выбранного проекта")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--web", action="store_true", help="Вкладка браузера")
+    mode.add_argument("--window", action="store_true", help="Окно Chrome, Edge или Chromium")
     args = parser.parse_args()
+    if args.web or args.window or not sys.platform.startswith("linux"):
+        if args.terminal_signals:
+            parser.error("--terminal-signals доступен только в окне GTK")
+        from camerata_web import launch
+        signals = Signals() # model and effort only: no room is chosen, so no terminal is read
+        launch(ROOT / "camerata.html", lambda: snapshot(signals), max(5, args.interval), not args.web, args.demo)
+        sys.exit()
     run(args.demo, max(5, args.interval), args.terminal_signals)

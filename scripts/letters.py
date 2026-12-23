@@ -64,7 +64,7 @@ font.setupCharacterMap(mapping)
 font.setupGlyf(glyphs)
 font.setupHorizontalMetrics(metrics)
 font.setupHorizontalHeader(ascent=850,descent=-150)
-font.setupNameTable({"familyName":"Hearth", "styleName":"Regular", "fullName":"Hearth Regular", "psName":"Hearth-Regular"})
+font.setupNameTable({"familyName":"Hall", "styleName":"Regular", "fullName":"Hall Regular", "psName":"Hall-Regular"})
 font.setupOS2(sTypoAscender=850,sTypoDescender=-150,usWinAscent=850,usWinDescent=150)
 font.setupPost()
 font.font.flavor="woff2"
@@ -72,5 +72,5 @@ font.font["head"].created=font.font["head"].modified=3820000000
 font.font.recalcTimestamp=False
 data=BytesIO()
 font.save(data)
-css="@font-face{font-family:Hearth;font-display:swap;src:url(data:font/woff2;base64,"+b64encode(data.getvalue()).decode()+") format('woff2')}"
+css="@font-face{font-family:Hall;font-display:swap;src:url(data:font/woff2;base64,"+b64encode(data.getvalue()).decode()+") format('woff2')}"
 Path(__file__).resolve().parents[1].joinpath("plugin/panel/letters.css").write_text(css+"\n")

@@ -3,10 +3,10 @@
 //   node tests/light.cjs cave       one of them
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process')
-const themes=['guild','cave','lab'],theme=process.argv[2]
+const themes=['guild','cave','lab','vesper'],theme=process.argv[2]
 if(!theme){
   Promise.all(themes.map(name=>new Promise(done=>spawn(process.execPath,[__filename,name],{stdio:'inherit'}).on('exit',done))))
-    .then(codes=>{process.exitCode=codes.some(Boolean)?1:0})
+    .then(codes=>{process.exitCode=codes.every(c=>c===0)?0:1})
 }else check(theme)
 
 function check(theme){
@@ -19,7 +19,7 @@ function check(theme){
     c.getContext=()=>g;open++;return c
   }
   const env={performance,document:{createElement:canvas}};env.globalThis=env;vm.createContext(env)
-  vm.runInContext(['model','world','paths','camera','life','grove','weather','creatures','curios','trophies','folk','pixels','art'].map(n=>fs.readFileSync(panel+'/'+n+'.js','utf8')).join('\n')+'\nglobalThis.Atelier=Atelier',env)
+  vm.runInContext(['model','world','paths','camera','service','life','grove','weather','creatures','curios','trophies','folk','pixels','motion','boats','art'].map(n=>fs.readFileSync(panel+'/'+n+'.js','utf8')).join('\n')+'\nglobalThis.Atelier=Atelier',env)
   const {HubWorld:world,GuildWeather:weather,HubCamera:camera,GuildLife:life,GuildTrophies:trophies}=env,W=world.width,H=world.height
 
   // Half an hour has every light, holds each of them and never skips one.
@@ -36,6 +36,12 @@ function check(theme){
   const map=canvas();map.width=W;map.height=H
   const sky=new weather.Sky(0),view=new camera.View(1100,820)
   sky.refresh(map,theme,'auto',0,true)
+  // Vesper is black and grey: dark at any hour, and hardly a violet pixel in it.
+  if(theme==='vesper'){
+    let light=0,violet=0;for(const c of map.pixels){const r=c&255,g=c>>8&255,b=c>>16&255;light+=r*.3+g*.59+b*.11;if(b>g+22&&r>g+8&&b>60)violet++}
+    light/=map.pixels.length;violet/=map.pixels.length;console.log('vesper: light '+light.toFixed(1)+', violet '+(violet*100).toFixed(2)+'%')
+    assert.ok(light<62,'Light '+light);assert.ok(violet<.01,'Violet '+violet)
+  }
   const before=map.pixels.slice(),places=JSON.stringify([world.anchors.smoke,world.anchors.sway,world.anchors.lamps,world.anchors.sites])
   view.zoom=0;view.center(768,-5000);sky.advance(map,0,view);sky.finish();sky.paint(canvas().getContext('2d'),map,view,0)
   assert.ok(sky.ready,'A paused scene has the whole land at once');assert.ok(sky.wanted.every(n=>world.layers.includes(n)))
@@ -104,9 +110,22 @@ function check(theme){
     })
   }
 
+  // People and their tools have as little light as Vesper itself, on the other maps they stay bright.
+  if(theme==='vesper'){
+    const hall=vm.runInContext('Hall',env),crew=hall.cast(hall.demoRooms()[2],{}),plain=env.document.createElement
+    let sum=0,area=0
+    const log=c=>{const g=c.getContext('2d');g.fillRect=(x,y,w,h)=>{const c=g.fillStyle;if(!/^#[0-9a-f]{6}$/i.test(c))return;const [r,q,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),n=Math.abs(w*h);sum+=(r*.3+q*.59+b*.11)*n;area+=n};return c}
+    env.document.createElement=()=>log(canvas())
+    const all=new camera.View(1536,1152);all.zoom=1;all.center(768,576)
+    crew.forEach(a=>{a.x=a.y=null;env.Atelier.advance(a,0,0,true,crew)})
+    const shine=region=>{sum=area=0;env.Atelier.draw(log(canvas()).getContext('2d'),crew,1,region,all,null,null);assert.ok(area>5000,region+' paints people');return sum/area}
+    const warm=shine('guild'),dim=shine('vesper');env.document.createElement=plain
+    console.log('people: light '+warm.toFixed(0)+' in the guild, '+dim.toFixed(0)+' in Vesper');assert.ok(dim<warm*.8)
+  }
+
   // The moons of the observatory go round on whole pixels. Behind the planet they are hidden.
   {
-    const g=canvas().getContext('2d'),close=new camera.View(500,400),mine={guild:'#c97b2f',cave:'#8a4cc0',lab:'#5f9fb4'}[theme];close.zoom=9;close.center(768,150)
+    const g=canvas().getContext('2d'),close=new camera.View(500,400),mine={vesper:'#c97b2f',guild:'#c97b2f',cave:'#8a4cc0',lab:'#5f9fb4'}[theme];close.zoom=9;close.center(768,150)
     let left=1e9,right=0,over=0;
     for(let t=0;t<30;t+=.5){
       const dots=[];g.fillRect=(x,y)=>{if(g.fillStyle===mine)dots.push([x,y])};env.Atelier.draw(g,[],t,theme,close,null,null)

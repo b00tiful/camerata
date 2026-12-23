@@ -86,6 +86,16 @@ async function workplace(){
   const now=JSON.parse(kept[name]).config['demo:meridian'].people
   assert.equal(now[lacking].charm,undefined);if(chosen)assert.equal(now[chosen].charm,0)
   assert.equal(JSON.parse(kept[name]).edition,5)
+  // A demo team saved under its former name keeps its people and settings, a team made by hand is left alone.
+  const past={edition:5,speed:24,demos:env.Hall.demoRooms(),demo:'former',config:{'demo:former':{weather:'rain',people:{}}}}
+  Object.assign(past.demos[1],{id:'former',name:'Former',agents:past.demos[1].agents.slice(1)})
+  past.demos.push(env.Hall.demo('mine','Mine','lab',3))
+  const box={[name]:JSON.stringify(past)},third=await boot(null,box)
+  third.el.lang.value='ru';third.el.lang.onchange();await settle()
+  const db=JSON.parse(box[name])
+  assert.equal(db.demos.map(r=>r.id).join(),'caravel,meridian,vault,mine');assert.equal(db.demo,'meridian')
+  assert.equal(db.demos[1].name,'Меридиан');assert.equal(db.demos[1].agents.length,9);assert.equal(db.demos[3].name,'Mine')
+  assert.equal(db.config['demo:meridian'].weather,'rain');assert.equal(db.config['demo:former'],undefined)
 }
 // Who waits is marked at the edge, the bell and the desk map lead there, the day can be replayed.
 async function signs(){
@@ -114,6 +124,40 @@ async function signs(){
   el.slim.onclick();await settle();assert.equal(JSON.parse(Object.values(store)[0]).slim,true);assert.equal(el.slim['aria-pressed'],'true')
   el.slim.onclick();await settle();assert.equal(JSON.parse(Object.values(store)[0]).slim,false)
 }
+// Orca is stricter than a browser: 64 KiB in one message and not a single undefined.
+async function strict(){
+  const kept=new Map(),subs={},refused=[],plain=v=>v===null||['string','boolean','number'].includes(typeof v)||typeof v==='object'&&Object.values(v).every(plain)
+  let state='working',busy=true
+  const deny=(code,more)=>{refused.push(code);throw Object.assign(Error(code),{code},more)}
+  const orca={on:(k,fn)=>subs[k]=fn,host:{call:async(method,params={})=>{
+    if(!plain(params))deny('invalid_params');if(Buffer.byteLength(JSON.stringify(params))>65536)deny('oversized')
+    if(method==='storage.get')return {value:kept.has(params.key)?JSON.parse(kept.get(params.key)):null}
+    if(method==='storage.set'){if(busy){busy=false;deny('rate_limited',{retryAfterMs:1})}kept.set(params.key,JSON.stringify(params.value));return {ok:true}}
+    if(method==='workspace.readContext')return {workspaceId:'W1',branch:'main',displayName:'main',terminals:[]}
+    if(method==='plugin.request')return {output:{id:'repo:local:P',name:'alpha',members:['W1'],missing:0,truncated:false,agents:[{terminalId:'t1',sessionId:'s1',agent:'codex',state,title:'One',workspace:'W1',branch:'main'}]}}
+    return {ok:true}
+  }}}
+  // Settings of 0.9 lay under one key, too many rooms for one message.
+  const items=Array.from({length:160},(_,i)=>({key:'k'+i,hero:'h',job:'Кузнец, мастер',at:Date.now()-i*1e3,min:5,turns:1,grade:0}))
+  const config={};for(let i=0;i<9;i++)config['live:old'+i]={people:{},region:'cave',ledger:{items,running:{},completed:160}}
+  // They and the archive are found under the names of that time, and what lies there is left alone.
+  kept.set('hearth-v1',JSON.stringify({lang:'ru',config,edition:5,speed:24}))
+  assert.ok(Buffer.byteLength(kept.get('hearth-v1'))>65536)
+  const was=JSON.stringify([{key:'old-agent',project:'live:old1',name:'old1',alias:'Веда',job:'Смотритель',agent:'codex',model:'GPT',effort:'high',code:'',charm:0,first:1e12,last:1e12+6e4}]);kept.set('hearth-agents-live-0',was)
+  let app=await boot(orca)
+  const wait=async()=>{for(let i=0;i<8;i++){await settle();for(const [fn,ms] of [...app.queue])if(ms>=140){app.queue.delete(fn);fn()}}await settle()}
+  await wait();state='done';app.el.refresh.onclick();await wait();app.el.tags.onclick();await wait()
+  assert.deepEqual([...new Set(refused)],['rate_limited'])
+  const index=JSON.parse(kept.get('hall-v1'));assert.ok(Object.values(index.config).every(v=>v===1));assert.equal(Object.keys(index.config).length>=10,true)
+  assert.ok([...kept.values()].some(v=>JSON.parse(v).ledger?.items.length===1),'A finished task without a sender is not saved')
+  const archive=JSON.parse(kept.get('hall-agents-live-0'));assert.ok(archive.length>1&&archive.some(a=>a.key==='old-agent'&&a.alias==='Веда'),'The old archive goes on in the new place')
+  assert.equal(kept.get('hearth-agents-live-0'),was)
+  // The next start reads the same rooms back.
+  app=await boot(orca);await wait();app.el.tags.onclick();await wait()
+  assert.deepEqual(JSON.parse(kept.get('hall-v1')).config,index.config)
+  assert.equal([...kept].filter(([k,v])=>k.startsWith('hall-room-')&&JSON.parse(v).ledger?.items.length===160).length,9)
+  assert.deepEqual([...new Set(refused)],['rate_limited'])
+}
 // One room per repository, a visible reason for every gap and a viewer that never mixes agents.
 async function grouped(){
   const subs={},hash=(await boot(null)).env.Hall.hash
@@ -129,7 +173,7 @@ async function grouped(){
     if(method==='agents.list')return {agents:[{terminalId:'t1',sessionId:'s1',agent:'codex',state:'working',title:'One'}]}
     if(method!=='plugin.request')return {ok:true}
     asked.push(params)
-    if(params.name==='hearth.tail')return {output:await answer(params.input)}
+    if(params.name==='hall.tail')return {output:await answer(params.input)}
     if(hold)await hold
     if(team instanceof Error)throw team
     return {output:JSON.parse(JSON.stringify(team))}
@@ -164,8 +208,8 @@ async function grouped(){
   await open('main');await open('fix/map');assert.equal(el.output.textContent,'SECOND')
   late();await settle();assert.equal(el.output.textContent,'SECOND')
   el.monitor.close();assert.equal(el.output.textContent,'')
-  const before=asked.filter(a=>a.name==='hearth.tail').length;await due()
-  assert.equal(asked.filter(a=>a.name==='hearth.tail').length,before)
+  const before=asked.filter(a=>a.name==='hall.tail').length;await due()
+  assert.equal(asked.filter(a=>a.name==='hall.tail').length,before)
   // Another project closes the viewer.
   answer=()=>({lines:['x']});await open('main');assert.equal(el.monitor.open,true)
   const original=team,roles=()=>el.buttons.children.map(b=>b.dataset.duty)
@@ -205,7 +249,7 @@ async function grouped(){
 function nature(env){
   const {HubWorld:world,GuildWeather:weather,GuildGrove:grove}=env
   let image;const ctx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:i=>image=i}
-  for(const region of ['guild','cave','lab']){
+  for(const region of ['guild','cave','lab','vesper']){
     world.create(ctx,region,'dusk')
     const map=new Uint32Array(image.data.buffer),f=world.foliage(),W=world.width
     assert.equal(world.foliage(),null,'The sheet is handed over once')
@@ -234,12 +278,13 @@ function nature(env){
     // The large leaves of a gust begin at a crown and end at the foot of the same tree.
     const trees=f.crowns.filter(c=>c.power>=.5&&!c.needles);let count=0
     if(region==='guild')assert.ok(f.crowns.some(c=>c.needles),'Firs are marked')
-    // The lashes of a willow swing at their ends, its top stays. Other crowns bend from the foot.
+    // The tresses of a willow swing at their ends, its top stays. Other crowns bend from the foot.
     const willows=f.crowns.filter(c=>c.weeps);assert.equal(willows.length>0,region!=='cave')
     for(const c of willows.slice(0,2)){
-      let top=0,ends=0;const g={drawImage:(_,sx,sy,w,h,x,y)=>{if(sx!==c.leaf[0]||w!==c.w)return;const d=Math.abs(x-c.x);if(sy-c.leaf[1]<c.h*.12)top=Math.max(top,d);if(sy-c.leaf[1]>c.h*.8)ends=Math.max(ends,d)}}
-      for(let t=0;t<12;t+=.5)grove.canopy(g,{scale:1,ty:0},t,{...f,sheet:{},crowns:[c]},weather.wind,()=>true)
+      let top=0,ends=0,wide=0,t=0;const g={drawImage:(_,sx,sy,w,h,x,y)=>{if(w===6||sx<c.leaf[0]||sx+w>c.leaf[0]+c.w||sy<c.leaf[1]||sy+h>c.leaf[1]+c.h)return;if(!t)wide+=w*h;const d=Math.abs(x-c.x-(sx-c.leaf[0]));if(sy-c.leaf[1]<c.h*.12)top=Math.max(top,d);if(sy-c.leaf[1]>c.h*.8)ends=Math.max(ends,d)}}
+      for(t=0;t<12;t+=.5)grove.canopy(g,{scale:1,ty:0},t,{...f,sheet:{},crowns:[c]},weather.wind,()=>true)
       assert.ok(top<=1&&ends>=1&&ends<=7,region+' '+top+' '+ends)
+      assert.ok(wide>=c.w*c.h,'The strips of a willow leave a gap')
     }
     for(let t=0;t<90;t+=.9){
       const now=grove.petals(t,f,weather.wind,anchors)
@@ -328,7 +373,7 @@ async function main(){
   assert.equal(active[6].x,733);assert.equal(active[7].x,801)
   assert.equal(active[0].state,'working');assert.ok(errands>10)
   scene.order(35,active,'captain')
-  for(let f=0;f<55;f++)scene.step(active,35+f/24,1/24,always,true)
+  for(let f=0;f<24*20&&!scene.refreshment;f++)scene.step(active,35+f/24,1/24,always,true)
   assert.ok(scene.refreshment)
   el.history.onclick();assert.equal(el.events.children.length,10)
   filters[1].onclick();assert.equal(el.crew.children.length,1)
@@ -365,7 +410,7 @@ async function main(){
   assert.ok(queue.size);document.hidden=true;events.visibilitychange();assert.equal(queue.size,0)
   document.hidden=false;events.visibilitychange();assert.ok(queue.size)
   el.speed.value='0';el.speed.onchange();assert.equal(queue.size,0)
-  nav[2].onclick();assert.equal(el.zone.children[0].text,'Центр управления')
+  nav[3].onclick();assert.equal(el.zone.children[0].text,'Центр управления')
   el.buttons.children[1].onclick();assert.equal(el.look.value,'111120')
   el.random.onclick();assert.match(el.look.value,/^[0-5]{4}[0-9][0-3]$/)
   el.nickname.value='Маг';el.taskName.value='Карта';el.state.value='done';el.profile.onsubmit(submit)
@@ -455,9 +500,9 @@ async function main(){
   assert.ok(calls.every(c=>['workspace.readContext','agents.list','plugin.request','storage.get','storage.set'].includes(c)))
   assert.match(live.el.notice.textContent,/^$|открытая ветка/)
   await workplace()
-  await grouped()
+  await grouped();await strict()
   await signs()
-  const packed=fs.readFileSync(path.resolve(panel,'../../hearth.html'),'utf8')
+  const packed=fs.readFileSync(path.resolve(panel,'../../camerata.html'),'utf8')
   const inline=[...packed.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n')
   assert.equal(inline,source,'Rebuild the standalone file with node scripts/pack.cjs')
   const demo=await boot(null,{},inline)
@@ -468,8 +513,11 @@ async function main(){
   // Ten clickable places: team board, gate, orrery, bellows, cat, two clearings, trophies, the map and the bell of the desk. Static mode only explains itself.
   const pack=await boot(null,{},inline),spots=pack.el.stage.children.filter(e=>e.className==='hotspot')
   pack.el.lang.value='ru';pack.el.lang.onchange()
-  assert.equal(spots.length,10)
-  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды','Полка трофеев','Карта пяти зон','Ждут тебя: Ива'])
+  assert.equal(spots.length,11)
+  spots[8].onclick();assert.equal(pack.el.directory.open,true);assert.equal(pack.el.agentCards.children.length,12)
+  pack.el.findAgent.value='zzzzxyz';pack.el.findAgent.oninput();assert.equal(pack.el.agentCards.children.length,0)
+  pack.el.directory.close()
+  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды','Полка трофеев','Архив агентов','Карта пяти зон','Ждут тебя: Ива'])
   // The large board shows the whole team, ties the strings and leads back to the map.
   spots[0].onclick();assert.equal(pack.el.plan.open,true)
   const notes=[...pack.el.chiefs.children,...pack.el.lanes.children.flatMap(lane=>lane.children.filter(e=>/^note/.test(e.className)))]
@@ -480,7 +528,7 @@ async function main(){
   spots.slice(0,7).forEach(e=>e.onclick());assert.equal(pack.el.sceneNote.hidden,true)
   // The bellows stand in the guild only, so other themes put this target on the fireplace.
   const firePlace=region=>{pack.nav[region].onclick();pack.el.zone.value='1';pack.el.zone.onchange();return spots[3].style.transform}
-  assert.notEqual(firePlace(0),firePlace(1));assert.equal(firePlace(1),firePlace(2));pack.nav[0].onclick()
+  assert.equal(firePlace(0),firePlace(1));assert.notEqual(firePlace(1),firePlace(2));assert.equal(firePlace(2),firePlace(3));pack.nav[0].onclick()
   pack.el.lang.value='en';pack.el.lang.onchange()
   assert.equal(pack.el.rooms.children[0].text,'Caravel');assert.equal(spots[4].title,'Pet the cat');assert.equal(spots[0].title,'Look at the team board')
   assert.equal(pack.el.buttons.children[1].children[0].textContent,'Luna')
@@ -508,8 +556,8 @@ async function main(){
   for(let i=181;i<=330;i++)routes.advance(walker,i/12,1/12)
   assert.equal(demo.env.HubWorld.zone(walker.x,walker.y),0)
   const field=demo.env.GuildFauna
-  assert.equal(field.species.length,56)
-  assert.equal(new Set(field.species).size,56)
+  assert.equal(field.species.length,72)
+  assert.equal(new Set(field.species).size,72)
   for(const k of field.species){
     assert.ok(field.names[k]?.[0]&&field.names[k]?.[1]&&field.hint(k))
     assert.ok(field.habitat(k).every(Number.isFinite))
@@ -517,12 +565,12 @@ async function main(){
   demo.el.fieldBook.onclick()
   assert.equal(demo.el.guide.open,true)
   assert.equal(demo.el.samples.children.length,8)
-  demo.el.later.onclick();assert.equal(demo.el.folio.textContent,'2 / 3')
+  demo.el.later.onclick();assert.equal(demo.el.folio.textContent,'2 / 5')
   demo.el.biomes.children[2].onclick()
   assert.equal(demo.el.samples.children[0].children[1].textContent,'Duck')
   demo.el.samples.children[0].onclick();assert.equal(demo.el.guide.open,false)
   assert.equal(demo.el.zone.value,'9')
-  const sound=new demo.env.HearthSound()
+  const sound=new demo.env.GuildSound()
   const param={setValueAtTime:nop,exponentialRampToValueAtTime:nop,setTargetAtTime:nop}
   const layer=()=>({gain:{...param},frequency:{...param},start:nop,stop:nop,connect:v=>v})
   const statuses=[]
@@ -579,9 +627,11 @@ async function main(){
   const sky=new demo.env.GuildWeather.Sky()
   Object.assign(sky,{from:'rain',mood:'night',start:10,old:{}})
   assert.equal(sky.weight('night',11),.5);sky.finish();assert.equal(sky.weight('rain',12),0)
-  assert.equal(new Set(demo.env.GuildFauna.species).size,56)
+  assert.equal(new Set(demo.env.GuildFauna.species).size,72)
   for(const role of ['lead','aide'])assert.equal(members.filter(a=>a.role===role).length,1)
   for(let i=0;i<10;i++)assert.equal(helpers.decode('2030'+i+'0').extra,i)
   console.log('Camera, drag, minimap, dashboard, journal, demo, appearance, pages, persistence, visibility and Orca events OK')
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+// A test that waits for something that never comes ends the process quietly: that is a failure too.
+process.exitCode=1
+main().then(()=>{process.exitCode=0},e=>console.error(e))

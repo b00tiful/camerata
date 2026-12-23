@@ -20,6 +20,19 @@ class SnapshotTests(TestCase):
         self.assertEqual(data["rooms"][0]["agents"][0]["task"], {"title": "Task"})
         self.assertEqual(data["rooms"][0]["name"], "example")
 
+    def test_project_keeps_its_key(self):
+        # Another checkout may become the main one, the project and its settings stay.
+        def room(main):
+            rows = [{"worktreeId": "W" + str(i), "repoId": "R", "repo": "alpha", "branch": "refs/heads/b" + str(i),
+                     "isMainWorktree": i == main, "agents": []} for i in range(2)]
+            rows.append({"worktreeId": "F", "repoId": "R", "workspaceKind": "folder", "displayName": "notes"})
+            rows.append({"worktreeId": "S", "repoId": "R", "hostId": "ssh:box", "repo": "alpha"})
+            return [r["id"] for r in parse_snapshot({"worktrees": rows})["rooms"]], rows
+        first, rows = room(0)
+        self.assertEqual(first, ["repo:local:R", "F", "repo:ssh:box:R"])
+        self.assertEqual(room(1)[0], first)
+        self.assertEqual(parse_snapshot({"worktrees": rows})["rooms"][0]["members"], ["W0", "W1"])
+
     def test_error(self):
         self.assertIn("error", parse_snapshot({"ok": False, "error": {"code": "offline"}}))
         with self.assertRaises(ValueError):
@@ -97,7 +110,7 @@ class SnapshotTests(TestCase):
                 row("far", "ssh:box", "main", True, [dict(one, paneKey="c", address="term_c")]),
                 row("notes", "local", "", False, [], repo="", workspaceKind="folder")]
         home, far, notes = parse_snapshot({"result": {"worktrees": rows}})["rooms"]
-        self.assertEqual((home["id"], home["name"], home["members"]), ("w0", "alpha", ["w1", "w0"]))
+        self.assertEqual((home["id"], home["name"], home["members"]), ("repo:local:R", "alpha", ["w1", "w0"]))
         self.assertEqual([(a["handle"], a["branch"]) for a in home["agents"]], [("term_a", "fix"), ("term_b", "trunk")])
         # A terminal on another host cannot be read from here, so the window does not offer it.
         self.assertEqual([a["handle"] for a in far["agents"]], [None])

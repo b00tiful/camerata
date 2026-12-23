@@ -1,7 +1,7 @@
 // Headless scene check for Linux with gjs and Cairo. Run from the repository root.
 const C=imports.cairo, GLib=imports.gi.GLib;
-const source=['model','ledger','journey','trophies','world','weather','paths','life','creatures','curios','folk','pixels','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
-const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife,HearthLedger,GuildPixels}')();
+const source=['model','ledger','journey','trophies','world','weather','paths','service','life','creatures','curios','folk','pixels','motion','boats','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
+const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife,GuildLedger,GuildPixels}')();
 // The pixel layer without a browser canvas: every run of equal pixels becomes one box.
 {
   const P=game.GuildPixels,{width:W,height:H,buf,begin}=P;let size=1,ox=0,oy=0;
@@ -43,7 +43,7 @@ function render(room,t,path){
   const actors=game.Hall.cast(room,{});
   for(const a of actors)game.Atelier.advance(a,t,0,true);
   const scene=new game.GuildLife.Scene();
-  const settings={};game.HearthLedger.observe(settings,actors,true);scene.trophies=settings.ledger.items;scene.growth=settings.ledger.completed;
+  const settings={};game.GuildLedger.observe(settings,actors,true);scene.trophies=settings.ledger.items;scene.growth=settings.ledger.completed;
   scene.observe(actors,actors,true,t);
   scene.step(actors,t,0,view,false);
   game.Atelier.draw(g,actors,t,room.region,view,null,scene);
@@ -52,4 +52,5 @@ function render(room,t,path){
 }
 const rooms=game.Hall.demoRooms();
 const room=rooms.find(r=>r.region===ARGV[0])||rooms[0];
+if(ARGV[0]==='vesper')room.region='vesper';
 render(room,1.46,ARGV[1]||'world.png');
