@@ -1,6 +1,6 @@
 // Headless scene check for Linux with gjs and Cairo. Run from the repository root.
 const C=imports.cairo, GLib=imports.gi.GLib;
-const source=['model','ledger','trophies','world','paths','life','creatures','curios','folk','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
+const source=['model','ledger','journey','trophies','world','weather','paths','life','creatures','curios','folk','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
 const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife,HearthLedger}')();
 function color(c){
   return [c.slice(1,3),c.slice(3,5),c.slice(5,7),c.slice(7,9)||'ff'].map(n=>parseInt(n,16)/255);
@@ -24,7 +24,7 @@ function render(room,t,path){
   const actors=game.Hall.cast(room,{});
   for(const a of actors)game.Atelier.advance(a,t,0,true);
   const scene=new game.GuildLife.Scene();
-  const settings={};game.HearthLedger.observe(settings,actors,true);scene.trophies=settings.ledger.items;
+  const settings={};game.HearthLedger.observe(settings,actors,true);scene.trophies=settings.ledger.items;scene.growth=settings.ledger.completed;
   scene.observe(actors,actors,true,t);
   scene.step(actors,t,0,view,false);
   game.Atelier.draw(g,actors,t,room.region,view,null,scene);

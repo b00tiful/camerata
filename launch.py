@@ -30,9 +30,9 @@ def brief(text):
     """One short, plain progress line, excluding apparent credentials and code."""
     if not isinstance(text, str) or len(text) > 6000:
         return ""
-    if re.search(r'(?i)(?:password|secret|token|ключ доступа|парол|bearer|api[_-]?key|sk-|https?:|www\.|[A-Za-z0-9_/+-]{36,})', text):
+    if re.search(r'(?i)(?:password|secret|token|ключ доступа|парол|bearer|api[_-]?key|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[\w-]+\.[\w-]+\.[\w-]+|sk-|https?:|www\.|[A-Za-z0-9_/+-]{36,})', text):
         return ""
-    if re.search(r'(?i)mot de passe|[\w.+-]+@\S+|[=<>\x00-\x08\x0e-\x1f\u202a-\u202e\u2066-\u2069]|`{3}|(?:^|\s)(?:~?/|[a-z]:\\)|^[#$>]', text):
+    if re.search(r'(?im)mot de passe|(?:токен|секрет|приватный ключ|clé (?:secrète|api|privée))\s*:|BEGIN [A-Z ]*PRIVATE KEY|glpat-|\b\d{8,10}:[\w-]{30,}|\b[0-9a-f]{32}\b|[\w.+-]+@\S+|[=<>\x00-\x08\x0e-\x1f\u202a-\u202e\u2066-\u2069]|`{3}|(?:^|\s)(?:~?/|[a-z]:\\)|^[#$>]', text):
         return ""
     return ' '.join(text.split())[:900]
 
@@ -372,9 +372,14 @@ def parse_snapshot(payload, signals=None):
                 error = "exit-" + str(code) + "-" + str(a.get("updatedAt"))
             elif screen.get("failure"):
                 error = "exit-" + screen["failure"]
+            reported = field(a, "model", "modelId")
+            if reported.lower() in ("gemini pro", "gemini-pro"):
+                detailed = model or field(a, "modelId")
+                if re.fullmatch(r"gemini[ -](?:4-)?(?:carbon|neon|hydrogen|helium)", detailed, re.I):
+                    reported = detailed
             agents.append({
                 "pane": field(a, "paneKey"), "parent": field(a, "parentPaneKey"),
-                "model": field(a, "model", "modelId") or model or screen.get("model", ""),
+                "model": reported or model or screen.get("model", ""),
                 "effort": field(a, "reasoningEffort", "effort") or effort or screen.get("effort", ""),
                 "tool": field(a, "toolName")[:30], "note": brief(message), "failure": error,
                 "source": "Orca CLI", "branch": field(a,"branch"),

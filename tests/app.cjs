@@ -68,6 +68,9 @@ async function workplace(){
   open(0);el.assign.onclick();seats[14].onclick();await settle()
   assert.equal(saved()[key].place,undefined);assert.equal(Object.values(saved()).filter(p=>p.place===14).length,1)
   open(0);el.release.onclick();assert.match(el.post.textContent,/Авто$/);el.profile.onsubmit(submit);await settle()
+  // The switch for the names under the heroes is remembered.
+  const labels=()=>JSON.parse(Object.values(store)[0]).names,first=labels()
+  el.tags.onclick();await settle();assert.equal(labels(),!first);el.tags.onclick();await settle();assert.equal(labels(),first)
   assert.ok(Object.values(saved()).every(p=>p.place===undefined))
   // The two command seats belong to roles.
   open(6);assert.equal(el.assign.disabled,true);assert.match(el.post.textContent,/Командный стол/)
@@ -138,14 +141,30 @@ async function grouped(){
   assert.equal(asked.filter(a=>a.name==='hearth.tail').length,before)
   // Another project closes the viewer.
   answer=()=>({lines:['x']});await open('main');assert.equal(el.monitor.open,true)
+  const original=team,roles=()=>el.buttons.children.map(b=>b.dataset.duty)
+  const originalRoles=roles()
+  assert.deepEqual([...originalRoles].sort(),['aide','lead'])
   team={...team,id:'repo:local:Q',name:'beta',members:['Q1'],agents:[{terminalId:'q',sessionId:'q',agent:'codex',state:'working',workspace:'Q1',branch:'main'}]}
   subs['workspace.changed']({});await due();await settle()
   assert.equal(el.monitor.open,false);assert.equal(el.output.textContent,'');assert.equal(el.rooms.children[0].text,'beta')
+  // A single empty answer is asked again before the room is given up.
+  const beta=team;team=null;el.refresh.onclick();await settle()
+  assert.equal(el.rooms.children[0].text,'beta');assert.equal(el.size.textContent,1)
+  await due();assert.equal(el.size.textContent,0)
+  team=beta;el.refresh.onclick();await settle();assert.equal(el.size.textContent,1)
   // A worker failure is named, never hidden behind a shorter list.
   team=Object.assign(Error('no'),{code:'capability_denied'})
   subs['workspace.changed']({});await due();await settle()
   assert.equal(el.size.textContent,1)
   assert.equal(el.notice.textContent,'Видна только открытая ветка: команда проекта не загрузилась. (capability_denied)')
+  team={...original,agents:[]}
+  subs['workspace.changed']({});await due();await settle()
+  team={...original,agents:original.agents.slice().reverse().map(a=>({...a,sessionId:null}))}
+  el.refresh.onclick();await settle()
+  assert.deepEqual(roles(),[...originalRoles].reverse())
+  team=original
+  el.refresh.onclick();await settle()
+  assert.deepEqual(roles(),originalRoles)
   // Whole device pixels at a fractional zoom, with no seam between neighbours.
   const drawn=[],g=app.env.HubCamera.sharpen({fillRect:(...a)=>drawn.push(a),save:nop,restore:nop,translate:nop,scale:nop,rotate:nop,setTransform:nop})
   g.setTransform(1.5,0,0,1.5,0,0);g.translate(3.2,0);g.scale(1.37,1.37)
@@ -192,6 +211,24 @@ function nature(env){
 async function main(){
   const store={}
   const {el,queue,nav,document,events,filters,env}=await boot(null,store)
+  const modes=(await boot(null)).el
+  modes.trail.onclick()
+  assert.equal(modes.journey.hidden,false)
+  assert.match(modes.routeText.textContent,/Astrid/)
+  modes.nextStop.onclick()
+  assert.ok(modes.routeText.textContent.includes('2/'))
+  modes.quiet.onclick()
+  assert.equal(modes.journey.hidden,true)
+  assert.equal(modes.quiet['aria-pressed'],'true')
+  modes.quiet.onclick()
+  assert.equal(modes.quiet['aria-pressed'],'false')
+  modes.awards.onclick()
+  assert.match(modes.progressText.textContent,/14/)
+  assert.equal(modes.starLinks.children.length,14)
+  modes.starLinks.children[0].onclick()
+  assert.equal(modes.honours.children[13].tabIndex,-1)
+  modes.visitTown.onclick()
+  assert.equal(modes.cabinet.open,false)
   assert.equal(el.crew.children.length,10);assert.equal(el.size.textContent,10)
   el.crew.children[0].children[1].children[0].onclick()
   assert.equal(el.crew.children[0].children[2].className,'moreInfo')

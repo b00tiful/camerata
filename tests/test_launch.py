@@ -177,10 +177,17 @@ class ProgressTests(TestCase):
         source.room = "elsewhere"
         self.assertEqual(note(), "Ready.")
 
+    def test_secrets_stay_out_of_speech(self):
+        from launch import brief
+        for text in ("Ключ: -----BEGIN OPENSSH PRIVATE KEY-----", "glpat-abcdefghij0123456789", "Бот 123456789:AAFabcdefghijklmnopqrstuvwxyz012345", "Нашёл 0123456789abcdef0123456789abcdef", "Токен: abc123", "Clé secrète : abc", "Приватный ключ: abc", "Проверил статус:\n$ curl example"):
+            self.assertEqual(brief(text), "", text)
+        for text in ("Собрал архив 0.8.0: 63 файла.", "Сжимаю контекст, чтобы сэкономить токены.", "Проверяю фильтр секретов.", "Потрачено токенов: 12k", "Added a test for private key rejection."):
+            self.assertEqual(brief(text), text)
+
     def test_only_marked_progress(self):
         from launch import progress_line
         self.assertEqual(progress_line(["$ echo", "• Запускаю последние тесты.", "> prompt"]), "Запускаю последние тесты.")
-        for line in ["• I am updating a secret", "• Je vérifie le mot de passe", "• Проверяю /home/user/key", "unmarked"]:
+        for line in ["• I am updating a secret", "• Je vérifie le mot de passe", "• Проверяю /home/user/key", "unmarked", "• Проверяю доступ AKIA0000000000000000", "• Проверяю данные eyJtemp.header.signature"]:
             self.assertEqual(progress_line([line]), "")
 
     def test_wrapped_progress_and_task_boundary(self):

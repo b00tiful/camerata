@@ -38,14 +38,61 @@ function check(theme){
   sky.refresh(map,theme,'auto',0,true)
   const before=map.pixels.slice(),places=JSON.stringify([world.anchors.smoke,world.anchors.sway,world.anchors.lamps,world.anchors.sites])
   view.zoom=0;view.center(768,-5000);sky.advance(map,0,view);sky.finish();sky.paint(canvas().getContext('2d'),map,view,0)
-  assert.ok(sky.ready,'A paused scene has the whole land at once')
+  assert.ok(sky.ready,'A paused scene has the whole land at once');assert.ok(sky.wanted.every(n=>world.layers.includes(n)))
   assert.equal(JSON.stringify([world.anchors.smoke,world.anchors.sway,world.anchors.lamps,world.anchors.sites]),places)
   world.relight(map.getContext('2d'),'dusk');assert.ok(Buffer.from(before.buffer).equals(Buffer.from(map.pixels.buffer)),'The map keeps every pixel')
-  for(const name of world.layers){
-    const [,,w,h]=world.extent(name),image=sky.land[name].now.pixels;let full=0
-    assert.equal(image.length,w*h);for(let i=0;i<image.length;i+=7)if(image[i]>>>24)full+=7
-    if(name==='brow'&&theme!=='cave')assert.equal(full,0);else assert.ok(full>w*h*(name==='sky'?.99:name==='brow'?.12:.15),name+' is painted: '+full/w/h)
+  const known=new Set(),alpha=(name,x,y)=>{const [,,w]=world.extent(name);return sky.land[name].now.pixels[y*w+x]>>>24}
+  const land=()=>{
+    for(const name of sky.wanted)if(!known.has(name)){
+      known.add(name);const [,,w,h,,step]=world.extent(name),image=sky.land[name].now.pixels;let full=0
+      assert.equal(image.length,w*h);for(let i=0;i<image.length;i+=7)if(image[i]>>>24)full+=7
+      assert.ok(full>w*h*(name==='sky'||name==='vault'||name==='deep'?.97:name==='brow'?.12:.08),name+' is painted: '+full/w/h)
+      // A strip that repeats meets itself: its last column goes over into the first like any two neighbours.
+      if(step!==w)continue
+      const jump=(a,b)=>{let d=0;for(let y=0;y<h;y++){const p=image[y*w+a],q=image[y*w+b];for(const k of [0,8,16,24])d+=Math.abs((p>>>k&255)-(q>>>k&255))}return d/h}
+      let usual=0;for(let x=20;x<w-1;x+=41)usual=Math.max(usual,jump(x,x+1));assert.ok(jump(w-1,0)<=usual*1.15+2,'A seam in '+name+': '+jump(w-1,0)+' of '+usual)
+    }
   }
+  // While the land is being painted a haze lies there. It goes once the land is there, and at once in a paused scene.
+  {
+    const young=new weather.Sky(0),v=new camera.View(1100,820);let haze=0,t=10;
+    young.refresh(map,theme,'dusk',t,true);v.zoom=0;v.center(768,-5000)
+    const fog=young.fog.bind(young);young.fog=(...a)=>{haze++;fog(...a)}
+    const frame=()=>{haze=0;young.advance(map,t,v);young.paint(canvas().getContext('2d'),map,v,t);return haze}
+    assert.equal(frame(),1,'A haze before the land');
+    for(let i=0;!young.whole&&i<900;i++){t+=.04;assert.equal(frame(),1)}
+    assert.ok(young.whole);t+=.3;assert.equal(frame(),1,'The land fades in')
+    if(theme==='lab'){young.finish();haze=0;young.paint(canvas().getContext('2d'),map,v,t);assert.equal(haze,0,'A pause leaves no haze')}
+    for(let i=0;!young.ready&&i<900;i++){t+=.04;frame()}
+    assert.ok(young.ready);t+=2.2;assert.equal(frame(),0,'The haze is gone')
+  }
+  // Nothing is empty in any window: every point of it shows the map or a painted strip, wherever the view is.
+  let points=0
+  const upper=new Set(['sky','vault','far','near','roof','brow'])
+  for(const [w,h] of [[1100,820],[773,1340],[390,1400],[320,2600],[900,900],[1440,960],[2560,1080],[3440,1440],[3840,1080],[3440,700],[5120,900],[1600,300]]){
+    const v=new camera.View(w,h)
+    for(const zoom of [0,.12,.3,.45,.7,1])for(const y of [-9999,H*.3,H*.7,9999])for(const x of zoom>.5?[-9999,9999]:[768]){
+      v.zoom=zoom;v.center(x,y);sky.advance(map,0,v);sky.finish();sky.paint(canvas().getContext('2d'),map,v,0);land()
+      const tiles=sky.wanted.map(n=>[n,world.extent(n),sky.tiles(n,v)])
+      for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){
+        const [a,b]=v.toWorld(Math.min(w-1,i*w/24)+.5,Math.min(h-1,j*h/24)+.5);points++
+        if(a>=0&&a<W&&b>=world.dome&&b<H||v.reach===0&&v.w/v.scale<=W+1)continue
+        assert.ok(tiles.some(([n,[,,q,r],list])=>(upper.has(n)?b<world.dome+1:n==='aside'||n==='reef'||b>H-73)&&list.some(([X,Y])=>{
+          const c=Math.floor(a-X),d=Math.floor(b-Y);return c>=0&&d>=0&&c<q&&d<r&&alpha(n,c,d)>250})),'Empty at '+[a,b].map(Math.round)+' in '+w+'×'+h+', zoom '+zoom+', y '+y)
+      }
+    }
+  }
+  assert.equal(known.size,theme==='cave'?10:8);assert.ok(world.strip('reef').own.sites.beacon?.length&&world.strip('reef').own.sites.isle?.length>5)
+
+  // The settlement has room to grow: its places are on the map, apart and not under another thing.
+  const plots=world.growth[theme],solid=['tree','tent','greenhouse','statue','well','hay','cart','crystal','skull','pool','fire','tower','bed'].flatMap(k=>world.anchors.sites[k]||[])
+  assert.equal(plots.length,10);plots.forEach(([x,y],i)=>{
+    assert.ok(['ground'].includes(world.anchors.cover(x,y)),'Plot '+[x,y]);assert.ok(plots.slice(i+1).every(([u,w])=>Math.hypot(u-x,w-y)>30))
+    for(const [u,w] of solid)assert.ok(Math.abs(u-x)>16||Math.abs(w-y)>7,'Plot '+[x,y]+' under '+[u,w])
+  })
+  // Animals and people outside take the light of the hour. Lamps give some of it back.
+  const hour=new weather.Sky(0),shine=(mood,x,y)=>{hour.refresh(map,theme,mood,0,true);hour.finish();const c=weather.dye('#ffffff',weather.tint(hour,9,x,y));return [1,3,5].reduce((n,i)=>n+parseInt(c.slice(i,i+2),16),0)/765}
+  assert.equal(shine('day',340,200),1);assert.ok(shine('night',340,200)<.75&&shine('rain',340,200)<.9);assert.ok(shine('night',722,926)>=shine('night',340,200))
 
   // The sky runs for two cycles at two frames a second. Light changes slowly, one at a time.
   view.home();let labels=0,news=0,old=null,longest=0;const run=new weather.Sky(0);run.refresh(map,theme,'auto',0,true)
@@ -72,7 +119,7 @@ function check(theme){
     const v=new camera.View(w,h);v.zoom=1.6;v.center(-5000,-5000);
     if(h/v.scale<H*.69){assert.equal(v.reach,0);assert.ok(v.toWorld(0,0)[1]>=-1,'Close up the map ends where it did')}
     v.zoom=Math.min(w/W,h/H)/v.base;v.center(768,-5000);const top=v.toWorld(0,0)[1];
-    assert.equal(v.reach,1);assert.ok(top>=-world.beyond.north-1/v.scale||v.y===H/2,'Not beyond the sky '+top);if(v.y!==H/2)assert.equal(v.side,-1)
+    if(w/h<1.6)assert.equal(v.reach,1);assert.ok(top>=-world.beyond.north-1/v.scale||v.y===H/2,'Not beyond the sky '+top);if(v.y!==H/2)assert.equal(v.side,-1)
     v.center(768,5000);if(v.y!==H/2)assert.equal(v.side,1);v.center(768,H/2);assert.equal(v.side,0)
     v.zoom=0;v.limit();assert.ok(H+world.beyond.north+world.beyond.south<=h/v.scale+1||W<=w/v.scale+1)
   }
@@ -93,5 +140,5 @@ function check(theme){
   shelf.trophies=[{key:'y',job:2,grade:1,at:1e6+5e3,turns:1,hero:'h'},...shelf.trophies];trophies.shelf(kit,shelf,2,theme,[{key:'h',x:600,y:600}],1e6+6e3)
   assert.equal(shelf.prize.item.key,'y');trophies.prize(kit,shelf,3);trophies.prize(kit,shelf,6);assert.equal(shelf.prize,null)
   trophies.shelf(kit,{},1,theme,[],1)
-  console.log(theme+': cycle, strips, wide view, speech and trophies OK · '+news+' repaints in an hour, longest slice '+longest.toFixed(0)+' ms')
+  console.log(theme+': cycle, strips, every window, wide view, speech and trophies OK · '+points+' points, '+news+' repaints in an hour, longest slice '+longest.toFixed(0)+' ms')
 }

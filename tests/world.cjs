@@ -15,6 +15,10 @@ function check(id){
   vm.runInContext(source+'\nglobalThis.Atelier=Atelier',env)
   const {HubWorld:world,GuildPaths:paths,GuildLife:life,GuildFauna:fauna,GuildFolk:folk,Hall,Atelier}=env
   world.create({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}},theme,'dusk')
+  const speed=(effort,state='working')=>paths.tempo({slot:1,effort,state})
+  assert.ok(speed('xhigh')>speed('high')&&speed('high')>speed('medium')&&speed('medium')>speed('low'))
+  assert.ok(speed('xhigh','done')<speed('medium'))
+  assert.equal(speed('constructor'),1)
   paths.shuffle(20+id)
   const {anchors}=world,floor=(x,y)=>{const m=anchors.ground;return m.cost[Math.floor(y/m.size)*m.w+Math.floor(x/m.size)]},far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),always={covers:()=>true}
 
@@ -78,7 +82,7 @@ function check(id){
   assert.ok(blocked/walked<.0012,'Steps through furniture: '+blocked+' of '+walked)
   assert.ok(crossed/walked<.03,'Steps through each other: '+crossed+' of '+walked)
   assert.ok(shared<25,'Seconds of two on one spot: '+shared)
-  assert.ok(fastest<125&&longest<45,'Pace '+fastest+', longest walk '+longest)
+  assert.ok(fastest<172&&longest<45,'Pace '+fastest+', longest walk '+longest)
   assert.ok(turns/walked>.25,'Ways are bent, not ruled: '+turns/walked)
   assert.ok(talks>=4,'People of the hub greet each other')
   // The upper places look through a telescope, and everybody has a real break somewhere else.
