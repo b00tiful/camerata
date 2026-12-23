@@ -157,3 +157,59 @@ class SessionLogTests(TestCase):
             agent = parse_snapshot({"result": {"worktrees": [row]}}, source)["rooms"][0]["agents"][0]
         self.assertEqual(logs.call_args.args[0], {"T"})
         self.assertEqual((agent["model"], agent["effort"]), ("claude-opus-5-6", "max"))
+
+class ProgressTests(TestCase):
+    def test_progress_scope_and_state(self):
+        from launch import Signals
+        source = Signals(terminals=True)
+        source.room = "w"
+        source.enrich = lambda rows: None
+        source.screen["T"] = {"progress": "Running tests."}
+        agent = {"address": "T", "state": "working", "programStatus": {"message": "Ready."}}
+        def note():
+            rows = [{"worktreeId": "w", "agents": [agent]}]
+            return parse_snapshot({"worktrees": rows}, source)["rooms"][0]["agents"][0]["note"]
+        self.assertEqual(note(), "Ready.")
+        source.quotes = True
+        self.assertEqual(note(), "Running tests.")
+        agent["state"] = "done"
+        self.assertEqual(note(), "Ready.")
+        source.room = "elsewhere"
+        self.assertEqual(note(), "Ready.")
+
+    def test_only_marked_progress(self):
+        from launch import progress_line
+        self.assertEqual(progress_line(["$ echo", "• Запускаю последние тесты.", "> prompt"]), "Запускаю последние тесты.")
+        for line in ["• I am updating a secret", "• Je vérifie le mot de passe", "• Проверяю /home/user/key", "unmarked"]:
+            self.assertEqual(progress_line([line]), "")
+
+    def test_wrapped_progress_and_task_boundary(self):
+        from launch import progress_line
+        box = ["* Thinking…", "────", "❯ Press up to edit queued messages", "────"]
+        rows = ["❯ fix it", "● Нашёл причину. Кэш хранит", "  старую версию, исправляю.",
+                "  Ran 2 shell commands", "  ⎿  $ secret command", "❯ one more thing"]
+        self.assertEqual(progress_line(rows + ["  ⎿  Queued · ctrl+enter"] + box),
+                         "Нашёл причину. Кэш хранит старую версию, исправляю.")
+        self.assertEqual(progress_line(rows + ["● Bash(cat notes)", "  ⎿  Вывод команды"] + box), "")
+        self.assertEqual(progress_line(["• Comparing both archives, then I run the tests.",
+                                        "    ▸ 3 tool calls", "• Edited 3 files (+23 -2)", "  └ main.js",
+                                        "• Working (5m 57s • esc to interrupt)", "›"]),
+                         "Comparing both archives, then I run the tests.")
+        self.assertEqual(progress_line(["● Je vérifie la version française.", "• Ran cat list.", "›"]),
+                         "Je vérifie la version française.")
+        self.assertEqual(progress_line(["● Проверяю данные", "  token: sensitive", "›"]), "")
+        self.assertEqual(progress_line(["  • Вложенный текст.", "›"]), "")
+
+    def test_only_selected_model(self):
+        import sqlite3
+        from launch import antigravity_facts
+        session = "12345678-abcd-1234-abcd-123456789abc"
+        with tempfile.TemporaryDirectory() as root:
+            db = sqlite3.connect(Path(root) / (session + ".db"))
+            db.execute("create table gen_metadata(idx INTEGER PRIMARY KEY, data BLOB)")
+            label = b"Gemini Neon (High)"
+            db.execute("insert into gen_metadata values(1,?)", (b"catalog" + bytes([170, 1, len(label)]) + label,))
+            db.commit()
+            db.close()
+            self.assertEqual(antigravity_facts(session, Path(root)), ("Gemini Neon", "high"))
+            self.assertIsNone(antigravity_facts("../" + session, Path(root)))

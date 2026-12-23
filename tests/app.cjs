@@ -46,6 +46,7 @@ const settle=async()=>{for(let i=0;i<6;i++)await new Promise(setImmediate)}
 // Card → button → the whole hub → a click. The trade stays, the former owner makes room.
 async function workplace(){
   const store={},{el,env,document,events}=await boot(null,store),seats=el.stage.children.filter(e=>e.className==='seat')
+  el.lang.value='ru';el.lang.onchange();
   const saved=()=>JSON.parse(Object.values(store)[0]).config['demo:caravel'].people,hero=i=>el.buttons.children[i]
   assert.equal(seats.length,18);assert.ok(seats.every(e=>e.hidden))
   const open=i=>hero(i).onclick()
@@ -54,7 +55,7 @@ async function workplace(){
   el.nickname.value='Маг';el.assign.onclick()
   assert.equal(el.editor.open,false);assert.equal(el.picker.hidden,false);assert.match(el.pickerText.textContent,/^Маг: /)
   assert.equal(seats.filter(e=>!e.hidden).length,18);assert.ok(parseInt(el.zoom.textContent)<60)
-  seats[14].onpointerenter();assert.match(seats[14].children[0].textContent,/^Обсерватория · место 2\nСвободно$/)
+  seats[14].onpointerenter();assert.match(seats[14].children[0].textContent,/^Обсерватория · место 2\nСейчас здесь: Ива$/)
   seats[14].onclick();await settle()
   assert.equal(el.picker.hidden,true);assert.ok(seats.every(e=>e.hidden));assert.equal(el.zone.value,'3')
   const [key]=Object.keys(saved());assert.equal(saved()[key].place,14);assert.equal(saved()[key].alias,'Маг')
@@ -91,7 +92,7 @@ async function grouped(){
     {terminalId:'t2',sessionId:'s2',agent:'claude',state:'done',title:'Two',workspace:'W2',branch:'fix/map'}]}
   let answer=()=>({lines:['\x1b]0;secret title\x07plain \x1b[31mred\x1b[0m\u202e <b>x</b>']}),hold=null,asked=[]
   const config={'live:old-main':{region:'cave',weather:'night',people:{[hash('s1')]:{alias:'Ада'}}}}
-  const store={config,edition:4,speed:24}
+  const store={lang:'ru',config,edition:4,speed:24}
   const orca={on:(k,fn)=>subs[k]=fn,host:{call:async(method,params)=>{
     if(method==='storage.get')return {value:store}
     if(method==='workspace.readContext')return {workspaceId:'W1',branch:'main',displayName:'main',terminals:[]}
@@ -192,8 +193,20 @@ async function main(){
   const store={}
   const {el,queue,nav,document,events,filters,env}=await boot(null,store)
   assert.equal(el.crew.children.length,10);assert.equal(el.size.textContent,10)
+  el.crew.children[0].children[1].children[0].onclick()
+  assert.equal(el.crew.children[0].children[2].className,'moreInfo')
+  el.crew.children[0].children[1].children[0].onclick()
+  const choice=el.modelFilter.children[1].value;el.modelFilter.value=choice;el.modelFilter.onchange()
+  assert.ok(el.crew.children.length>0&&el.crew.children.length<10)
+  el.all.onclick()
   assert.deepEqual([el.working.textContent,el.waiting.textContent,el.done.textContent],[8,1,1])
   assert.equal(el.events.children.length,3)
+  assert.equal(env.GuildText.lang,'en')
+  assert.equal(el.hints.hidden,true);el.help.onclick();assert.equal(el.hints.hidden,false);el.help.onclick()
+  el.searchTeam.value='no-such-person';el.searchTeam.oninput();assert.equal(el.crew.children[0].textContent,'No matches')
+  el.all.onclick();assert.equal(el.crew.children.length,10)
+  el.lang.value='fr';el.lang.onchange();assert.equal(el.zone.children[5].text,'Cuisine')
+  el.lang.value='ru';el.lang.onchange()
   nature(env)
   assert.equal(el.speed.value,'24')
   assert.equal(el.buttons.children[6].dataset.duty,'lead')
@@ -234,7 +247,7 @@ async function main(){
   el.crew.children[0].children[0].onclick();assert.equal(el.zoom.textContent,'132%')
   el.all.onclick();assert.equal(el.crew.children.length,10)
   el.home.onclick();assert.equal(el.zoom.textContent,'100%')
-  const first=el.buttons.children[0],start=parseInt(first.style.left)
+  const first=el.buttons.children[6],start=parseInt(first.style.left)
   const mouse={button:0,pointerId:1,target:el.stage,clientX:100,clientY:120,preventDefault:nop}
   el.stage.onpointerdown(mouse);el.stage.onpointermove({...mouse,clientX:103})
   assert.equal(parseInt(first.style.left),start)
@@ -290,10 +303,49 @@ async function main(){
     calls.push(method)
     return {'workspace.readContext':room,'agents.list':{agents:[agent]},'storage.get':{value:null},'storage.set':{ok:true}}[method]
   }}}
+  agent.model='gpt-6.3-astra';agent.effort='medium'
+  agent.note='Запускаю последние тесты. Пока они идут, пишу документацию.'
   const live=await boot(orca)
+  assert.equal(live.el.speech.textContent,agent.note)
+  live.el.zoom.onclick();assert.equal(live.el.speech.hidden,false)
+  live.el.speech.onclick();assert.equal(live.el.excerptBody.textContent,agent.note);live.el.excerpt.close()
+  live.el.talk.onclick();assert.equal(live.el.speech.hidden,true)
+  live.el.talk.onclick();live.el.home.onclick()
+  // A line on screen can be read to the end, then only the newest one follows.
+  let clock=performance.now()
+  const said=()=>live.el.speech.hidden?'':live.el.speech.textContent
+  const wait=s=>{for(const end=clock+s*1000;clock<end;){clock+=100;[...live.queue].filter(([,ms])=>ms<=100).forEach(([fn])=>{live.queue.delete(fn);fn()})}}
+  const tell=async note=>{agent.note=note;live.el.refresh.onclick();await settle()}
+  live.env.performance={now:()=>clock}
+  await settle();wait(1)
+  const opening=agent.note
+  assert.equal(said(),opening)
+  wait(2);await tell('Собираю отчёт.');wait(3);assert.equal(said(),opening)
+  await tell('Проверяю ссылки.');wait(2);assert.equal(said(),opening)
+  wait(3);assert.equal(said(),'Проверяю ссылки.')
+  wait(13);assert.equal(said(),'')
+  // A rare voice keeps its pause when the waiting line is replaced, and a new pace counts at once.
+  const pace=v=>{live.el.cadence.value=v;live.el.cadence.onchange()}
+  pace('60');await tell('Правлю стили.');wait(3);assert.equal(said(),'')
+  await tell('Обновляю словарь.');wait(2);assert.equal(said(),'');wait(18);assert.equal(said(),'')
+  pace('25');wait(6);assert.equal(said(),'Обновляю словарь.')
+  pace('0')
   assert.equal(live.el.size.textContent,1)
   live.el.crew.children[0].children[1].children.at(-1).onclick()
   assert.equal(live.el.look.value,'532511');assert.equal(live.el.statusLabel.hidden,true)
+  const metadata=()=>[live.el.model.placeholder,live.el.effort.placeholder,live.el.model.value,live.el.effort.value]
+  assert.deepEqual(metadata(),['GPT-6.3 Astra','medium','',''])
+  live.el.profile.onsubmit(submit)
+  agent.model='claude-opus-5-6';agent.effort='xhigh'
+  live.el.refresh.onclick();await settle()
+  live.el.buttons.children[0].onclick()
+  assert.deepEqual(metadata(),['Opus 5.6','xhigh','',''])
+  live.el.model.value='Backup'
+  live.el.profile.onsubmit(submit)
+  delete agent.model;delete agent.effort
+  live.el.refresh.onclick();await settle()
+  live.el.buttons.children[0].onclick()
+  assert.deepEqual(metadata(),['Not set','Not set','Backup',''])
   live.el.editor.close()
   const emit=subscriptions['agent.status.changed']
   emit({workspaceId:'irrelevant',terminalId:'T',state:'done'})
@@ -301,7 +353,7 @@ async function main(){
   emit({workspaceId:'W',terminalId:'T',state:'waiting'})
   assert.equal(live.el.buttons.children[0].dataset.state,'waiting')
   assert.equal(live.el.waiting.textContent,1)
-  assert.match(live.el.crew.children[0].children[0].children[1].children[3].children[1].textContent,/набл\./)
+  assert.match(live.el.crew.children[0].children[0].children[1].children[3].children[1].textContent,/obs\./)
   // The switch translates our own strings only. Orca titles and names stay as sent.
   const liveRow=()=>live.el.crew.children[0].children[0].children[1].children
   agent.title='Сборка клиента';emit({workspaceId:'W',terminalId:'T',state:'working',title:agent.title})
@@ -326,15 +378,17 @@ async function main(){
   assert.equal(demo.el.zone.value,'0')
   // Seven clickable places: team board, gate, orrery, bellows, cat and two clearings. Static mode only explains itself.
   const pack=await boot(null,{},inline),spots=pack.el.stage.children.filter(e=>e.className==='hotspot')
-  assert.equal(spots.length,7)
-  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды'])
+  pack.el.lang.value='ru';pack.el.lang.onchange()
+  assert.equal(spots.length,8)
+  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды','Полка трофеев'])
   // The large board shows the whole team, ties the strings and leads back to the map.
   spots[0].onclick();assert.equal(pack.el.plan.open,true)
   const notes=[...pack.el.chiefs.children,...pack.el.lanes.children.flatMap(lane=>lane.children.filter(e=>/^note/.test(e.className)))]
   assert.equal(notes.length,pack.el.size.textContent);assert.ok(pack.el.insights.children.length>=4)
   notes[2].onpointerenter();notes[2].onpointerleave();notes[2].onclick();assert.equal(pack.el.plan.open,false)
   pack.el.zoom.onclick();assert.ok(spots.every(e=>e.hidden));pack.el.zoom.onclick();assert.equal(spots[0].hidden,false)
-  spots.forEach(e=>e.onclick());assert.equal(pack.el.sceneNote.hidden,true)
+  spots[7].onclick();assert.equal(pack.el.cabinet.open,true);assert.equal(pack.el.honours.children.length,14);pack.el.cabinet.close()
+  spots.slice(0,7).forEach(e=>e.onclick());assert.equal(pack.el.sceneNote.hidden,true)
   // The bellows stand in the guild only, so other themes put this target on the fireplace.
   const firePlace=region=>{pack.nav[region].onclick();pack.el.zone.value='1';pack.el.zone.onchange();return spots[3].style.transform}
   assert.notEqual(firePlace(0),firePlace(1));assert.equal(firePlace(1),firePlace(2));pack.nav[0].onclick()
@@ -348,7 +402,11 @@ async function main(){
   const strings=[...html.matchAll(/(?:title|aria-label|placeholder)="([^"]+)"|>([^<]+)</g)].map(m=>m[1]||m[2])
   for(const m of fs.readFileSync(panel+'/main.js','utf8').matchAll(/tr\('([^']+)'\)/g))strings.push(m[1])
   assert.deepEqual(strings.filter(s=>cyrillic.test(s)&&!skip.includes(s)&&cyrillic.test(text.t(s))),[])
-  assert.equal(pack.el.zone.children.length,10)
+  pack.el.lang.value='fr';pack.el.lang.onchange()
+  assert.deepEqual(strings.filter(s=>cyrillic.test(s)&&!skip.includes(s)&&cyrillic.test(text.t(s))),[])
+  assert.equal(pack.el.zone.children[6].text,'Archives stellaires')
+  pack.el.lang.value='en';pack.el.lang.onchange()
+  assert.equal(pack.el.zone.children.length,12)
   assert.equal(pack.el.zone.children[5].text,'Kitchen')
   assert.equal(pack.el.zone.children[6].text,'Star archive')
   pack.el.zone.value='5';pack.el.zone.onchange();assert.equal(pack.el.zone.value,'5')
@@ -372,7 +430,7 @@ async function main(){
   assert.equal(demo.el.samples.children.length,8)
   demo.el.later.onclick();assert.equal(demo.el.folio.textContent,'2 / 3')
   demo.el.biomes.children[2].onclick()
-  assert.equal(demo.el.samples.children[0].children[1].textContent,'Утка')
+  assert.equal(demo.el.samples.children[0].children[1].textContent,'Duck')
   demo.el.samples.children[0].onclick();assert.equal(demo.el.guide.open,false)
   assert.equal(demo.el.zone.value,'9')
   const sound=new demo.env.HearthSound()
@@ -401,8 +459,9 @@ async function main(){
   const cook=members.find(a=>a.slot===8),keeper=members.find(a=>a.slot===10)
   assert.equal(cook.job,6);assert.equal(keeper.job,7)
   const routines=new Set()
-  for(let i=0;i<24*40;i++)for(const a of members){
-    routes.advance(a,i/24,1/24)
+  demo.env.GuildPaths.shuffle(1) // reproducible guest visits, including a meal and a reading break
+  for(let i=0;i<12*250;i++)for(const a of members){
+    routes.advance(a,i/12,1/12)
     if(!a.walking)routines.add(a.dest.activity)
   }
   for(const activity of ['chop','saute','stir','index','chart','shelf','read','taste'])assert.ok(routines.has(activity),activity)
@@ -420,6 +479,14 @@ async function main(){
   linked[2].state='done';council.observe(linked,linked,false,32)
   council.step(linked,37,0,always,true);assert.equal(council.mail.back,true)
   council.step(linked,43,0,always,true);assert.equal(council.stamps,1)
+  const {plan:phase,CYCLE}=demo.env.GuildWeather
+  assert.equal(CYCLE,1800)
+  for(const [sec,mood] of [[0,'dusk'],[400,'night'],[930,'dawn'],[1200,'day'],[1800,'dusk']])
+    assert.equal(phase(sec).mood,mood)
+  for(const z of ['10','11']){
+    pack.el.zone.value=z;pack.el.zone.onchange()
+    assert.equal(pack.el.zone.value,z)
+  }
   const sky=new demo.env.GuildWeather.Sky()
   Object.assign(sky,{from:'rain',mood:'night',start:10,old:{}})
   assert.equal(sky.weight('night',11),.5);sky.finish();assert.equal(sky.weight('rain',12),0)

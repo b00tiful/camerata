@@ -32,13 +32,13 @@ function check(id){
   for(const c of flat){assert.ok(paths.free(...c.at),c.kind+' at '+c.at);assert.ok(!paths.route(768,585,...c.at).lost,'Way to '+c.kind)}
   for(const c of flat)for(const age of [0,.5,3.5,8]){const p=env.GuildCurios.pose(c,age,9-age,age,(c.look[0]-c.at[0])/1.35,(c.look[1]-c.at[1])/1.35);assert.ok(p&&[p.left,p.right].every(h=>!h||h.every(Number.isFinite)),c.act)}
 
-  // A full room for ten minutes: 18 agents, two leaders, four people of the hub and the robot.
+  // A full room for twenty minutes: 18 agents, two leaders, four people of the hub and the robot.
   const actors=Hall.cast(Hall.demoRooms()[2],{}),scene=new life.Scene()
   scene.observe(actors,actors,true,0)
   const seen=new Map(),jobs=new Set(),touched=new Set(),starts=new Map()
   let walked=0,blocked=0,crossed=0,shared=0,fastest=0,longest=0,talks=0,turns=0
-  const dt=1/12
-  for(let f=0;f<600/dt;f++){
+  const dt=1/12,share={place:0,zone:0,out:0},alone=new Map()
+  for(let f=0;f<1200/dt;f++){
     const t=f*dt,crowd=[...actors,...scene.folk.people,scene.waiter]
     for(const a of actors){
       const before={x:a.x,y:a.y}
@@ -46,6 +46,13 @@ function check(id){
       if(before.x!=null&&f)fastest=Math.max(fastest,far(a,before)/dt)
       assert.ok(!a.path.lost,'Lost on the way to '+JSON.stringify(a.dest))
       if(a.dest.activity&&!a.walking)(seen.get(a.slot)||seen.set(a.slot,new Set()).get(a.slot)).add(a.dest.thing?.act||a.dest.activity)
+    }
+    // Where a working agent spends its time, and whether its craft goes on without it.
+    for(const a of actors)if(a.state==='working'&&!a.pinned&&t>30){
+      const home=world.zone(...world.spots[a.slot]),[hx,hy]=Atelier.post(a),there=Math.hypot(a.x-hx,a.y-hy)<16
+      share[a.vacant==null?'place':world.zone(a.x,a.y)===home?'zone':'out']+=dt
+      if(a.slot!==8&&a.slot!==10)assert.equal(a.vacant==null,there&&!a.walking,a.slot+' at '+t)
+      if(a.vacant!=null)alone.set(a.slot,(alone.get(a.slot)||0)+dt)
     }
     scene.step(actors,t,dt,always,false)
     for(const o of [...actors,...scene.folk.people]){
@@ -63,6 +70,10 @@ function check(id){
     for(const o of scene.folk.people){if(!o.walking){jobs.add(o.kind+' '+o.task.act);if(o.task.thing)touched.add(o.task.thing.act)};if(o.chat?.at===t)talks++}
   }
   if(process.env.SHOW)console.log([...seen].map(([k,v])=>k+': '+[...v].join(' ')).join('\n'),'\nfolk: '+[...touched].join(' '))
+  const all=share.place+share.zone+share.out,part=k=>share[k]/all
+  assert.ok(part('place')>.7&&part('place')<.82,'At the workplace '+part('place'))
+  assert.ok(part('zone')>.12&&part('zone')<.22&&part('out')>.02&&part('out')<.1,'Own zone '+part('zone')+', elsewhere '+part('out'))
+  assert.ok(alone.size>=actors.filter(a=>a.state==='working'&&!a.pinned).length,'Everybody leaves the craft running at times')
   assert.ok(walked>30000,'People walk: '+walked)
   assert.ok(blocked/walked<.0012,'Steps through furniture: '+blocked+' of '+walked)
   assert.ok(crossed/walked<.03,'Steps through each other: '+crossed+' of '+walked)
@@ -70,12 +81,13 @@ function check(id){
   assert.ok(fastest<125&&longest<45,'Pace '+fastest+', longest walk '+longest)
   assert.ok(turns/walked>.25,'Ways are bent, not ruled: '+turns/walked)
   assert.ok(talks>=4,'People of the hub greet each other')
-  // The upper places look through a telescope, and still go out to read, rest and write elsewhere.
+  // The upper places look through a telescope, and everybody has a real break somewhere else.
   const busy=slots=>slots.filter(s=>actors.find(a=>a.slot===s)?.state==='working')
   assert.ok(busy([9,14,15]).length&&busy([6,7,16,17]).length)
   const upper=busy([9,14,15]).map(slot=>seen.get(slot)||new Set())
-  for(const acts of upper)assert.ok(acts.has('gaze')&&['read','coffee','notes'].filter(act=>acts.has(act)).length>1,[...acts].join())
-  for(const act of ['read','coffee','notes'])assert.ok(upper.some(acts=>acts.has(act)),act)
+  for(const acts of upper)assert.ok(acts.has('gaze')&&acts.has('globe'),[...acts].join())
+  for(const a of actors)if(a.state==='working'&&!a.pinned)assert.ok(['read','coffee','notes','taste'].some(act=>seen.get(a.slot)?.has(act)),'Break of '+a.slot)
+  for(const act of ['read','coffee','notes'])assert.ok([...seen.values()].some(acts=>acts.has(act)),act)
   assert.ok(busy([6,7,16,17]).filter(slot=>seen.get(slot)?.has('warm')).length>1,'The garden warms its hands at a fire')
   for(const act of ['gardener water','gardener trim','gardener feed','gardener deliver','lighter light','lighter sit','fisher fish','fisher toss','keeper write','keeper shelve','keeper pet'])
     assert.ok(jobs.has(act),act)
@@ -108,5 +120,5 @@ function check(id){
     })
   }
   assert.equal(kinds.size,3)
-  console.log(theme+': floor, walks, errands, people of the hub and birds OK · '+walked+' steps, '+blocked+' on furniture, '+crossed+' crossings')
+  console.log(theme+': floor, walks, errands, people of the hub and birds OK · '+walked+' steps, '+blocked+' on furniture, '+crossed+' crossings · '+['place','zone','out'].map(k=>k+' '+Math.round(part(k)*100)+'%').join(', '))
 }

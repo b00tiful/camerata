@@ -87,7 +87,8 @@ def run_case():
     if('%s'==='vault')$('zoom').click();
     $('speed').value='%s';$('speed').onchange();
     })()""" % (room, room, speed)
-    evaluate(code, lambda _: GLib.timeout_add(500, warm_up))
+    # The panorama unfolds and bakes its strips for a few seconds, that is not its steady cost.
+    evaluate(code, lambda _: GLib.timeout_add(5000 if room == 'vault' else 500, warm_up))
 
 
 def ready(v, event):
@@ -98,6 +99,6 @@ def ready(v, event):
 view.connect('load-changed', ready)
 view.load_uri(Path(__file__).resolve().parents[1].joinpath('hearth.html').as_uri())
 window.show_all()
-GLib.timeout_add(50000, Gtk.main_quit)
+GLib.timeout_add(75000, Gtk.main_quit)
 Gtk.main()
 raise SystemExit(int(failed))

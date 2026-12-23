@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import threading
 import time
@@ -27,10 +28,48 @@ def mapping(value):
 
 def brief(text):
     """One short, plain progress line, excluding apparent credentials and code."""
-    text = ' '.join(text.split())
-    if re.search(r'(?i)(?:password|secret|token|ключ доступа|пароль|bearer |api[_-]?key|sk-|https?://|[A-Za-z0-9_/-]{36,})', text):
+    if not isinstance(text, str) or len(text) > 6000:
         return ""
-    return text[:95] + ("…" if len(text) > 95 else "")
+    if re.search(r'(?i)(?:password|secret|token|ключ доступа|парол|bearer|api[_-]?key|sk-|https?:|www\.|[A-Za-z0-9_/+-]{36,})', text):
+        return ""
+    if re.search(r'(?i)mot de passe|[\w.+-]+@\S+|[=<>\x00-\x08\x0e-\x1f\u202a-\u202e\u2066-\u2069]|`{3}|(?:^|\s)(?:~?/|[a-z]:\\)|^[#$>]', text):
+        return ""
+    return ' '.join(text.split())[:900]
+
+
+_TOOL = re.compile(r"(?:\w+ ?\(|Ran |Explored\b|Context compacted|\w+(?:d|ing) (?:for )?(?:\d|\S*[/\\]))", re.I | re.ASCII)
+
+
+def progress_line(lines):
+    """Mirror plugin/progress.ts for Claude and Codex terminal screens."""
+    rows = [line if isinstance(line, str) else "" for line in lines[-60:]]
+    seen_input = False
+    for i in range(len(rows)-1, -1, -1):
+        if re.match(r"^[›❯>](?:\s|$)", rows[i]):
+            if seen_input and not (i+1 < len(rows) and re.match(r"^\s+⎿\s+Queued", rows[i+1])):
+                return ""
+            seen_input = True
+            continue
+        match = re.match(r"^[•●]\s+(\S.*)$", rows[i])
+        if not match:
+            continue
+        parts = [match[1].strip()]
+        for line in rows[i+1:]:
+            if not re.match(r"^  [^\s⎿│└├▸+…]", line) or _TOOL.match(line.strip()):
+                break
+            parts.append(line.strip())
+        text = " ".join(parts)
+        if _TOOL.match(text):
+            continue
+        if re.match(r'^[«"]?[А-ЯЁ]', text):
+            if len(text.split()) < 2:
+                continue
+        elif len(text.split()) < 4 or text[-1] not in ".!?:":
+            continue
+        clean = brief(text)
+        if clean:
+            return clean
+    return ""
 
 
 def choose_roles(agents, previous):
@@ -108,10 +147,32 @@ def codex_facts(row):
         return labels(mapping(row.get("payload")).get("model"), mapping(row.get("payload")).get("effort"))
 
 
+def antigravity_facts(session, root=None):
+    """Read only the trailing display label in this session's generation metadata."""
+    if not re.fullmatch(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}", session):
+        return None
+    path = (root or Path.home() / ".gemini/antigravity-cli/conversations") / (session + ".db")
+    try:
+        db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=.1)
+        try:
+            row = db.execute("SELECT substr(data,-96) FROM gen_metadata ORDER BY idx DESC LIMIT 1").fetchone()
+        finally:
+            db.close()
+        tail = row[0] if row and isinstance(row[0], bytes) else b""
+        i = tail.rfind(b"\xaa\x01")
+        if i >= 0 and len(tail) >= i+3 and tail[i+2] == len(tail)-i-3:
+            match = re.fullmatch(rb"((?:Gemini|Claude|GPT)[ -][\w .-]{1,47}?)(?: \((minimal|low|medium|high|xhigh|max|ultra)\))?", tail[i+3:], re.I)
+            if match:
+                return match[1].decode(), (match[2] or b"").decode().lower()
+    except (OSError, sqlite3.Error):
+        pass
+    return None
+
+
 def own_session(proc):
     """Session log of one agent process, and the labels it was started with."""
     argv = (proc / "cmdline").read_bytes().decode("utf-8", "ignore").split("\0")
-    kind = next((n for n in map(os.path.basename, argv[:2]) if n in ("claude", "codex")), "")
+    kind = next((n for n in map(os.path.basename, argv[:2]) if n in ("claude", "codex", "agy", "antigravity")), "")
     if not kind:
         return None
     given = {k: argv[i + 1] for i, k in enumerate(argv[:-1]) if k in ("--model", "-m", "--effort")}
@@ -126,6 +187,11 @@ def own_session(proc):
         if re.fullmatch(r"[\w-]{8,80}", session):
             path = next(base.glob("projects/*/" + session + ".jsonl"), None)
         return path, b'"type":"assistant"', claude_facts, started
+    if kind in ("agy", "antigravity"):
+        sessions = {Path(os.path.realpath(fd)).stem for fd in (proc / "fd").iterdir()
+                    if re.search(r"/antigravity-cli/conversations/[a-f0-9-]+\.db$", os.path.realpath(fd))}
+        facts = antigravity_facts(sessions.pop()) if len(sessions) == 1 else None
+        return None, b"", None, facts or started
     # Codex keeps its logs open. Those of its helpers name a parent in the first line.
     logs = {os.path.realpath(f) for f in (proc / "fd").iterdir()}
     for log in sorted((f for f in logs if re.search(r"/rollout-[^/]+\.jsonl$", f)), key=os.path.getmtime, reverse=True):
@@ -199,19 +265,26 @@ class Signals:
                         provider = mapping(mapping(w.get("projection")).get("provider"))
                         self.models[handle] = (field(provider, "model"), field(provider, "effort"))
         self.sessions = session_models(addresses - {""}, self.logs) if any(addresses) else {}
-        if self.terminals and self.room:
+        if (self.terminals or self.quotes) and self.room:
             handles = [field(a, "address") for w in rows if isinstance(w, dict) and
                        field(w, "worktreeId", "workspaceId", "id") == self.room
                        for a in (w.get("agents") or []) if isinstance(a, dict)
+                       and a.get("localHost") and (self.terminals or a.get("state") == "working")
                        and a.get("hasLivePty") and re.fullmatch(r"term_[\w-]+", field(a, "address"))]
             if handles:
                 handle = handles[self.index % len(handles)]
                 self.index += 1
                 terminal = mapping(self.query("terminal", "read", "--terminal", handle,
-                                              "--limit", "55", "--screen").get("terminal"))
+                                              "--limit", "60", "--screen").get("terminal"))
+                self.screen.pop(handle, None)
                 if terminal.get("source") == "screen":
                     lines = terminal.get("tail", [])
-                    self.screen[handle] = screen_signals(lines.splitlines() if isinstance(lines, str) else lines)
+                    if isinstance(lines, str):
+                        lines = lines.splitlines()
+                    if isinstance(lines, list):
+                        self.screen[handle] = screen_signals(lines) if self.terminals else {}
+                        if self.quotes:
+                            self.screen[handle]["progress"] = progress_line(lines)
             self.screen = {k:v for k,v in self.screen.items() if k in handles}
 
 
@@ -248,7 +321,7 @@ def grouped_worktrees(rows):
 
 
 def parse_snapshot(payload, signals=None):
-    """Only return workspace labels and agent metadata. Never forward previews."""
+    """Only the selected room may include filtered assistant excerpts."""
     if payload.get("ok") is False or payload.get("error"):
         code = (payload.get("error") or {}).get("code", "error")
         return {"error": "Orca недоступна (" + str(code) + "). Открой Orca или включи демо."}
@@ -283,11 +356,14 @@ def parse_snapshot(payload, signals=None):
             task = a.get("task")
             handle = field(a, "address")
             model, effort = (signals.sessions.get(handle) or signals.models.get(handle, ("", ""))) if signals else ("", "")
+            if a.get("localHost") and not model and field(a,"agent","agentType","type","provider").lower() in ("agy","antigravity","antigravity-cli"):
+                model, effort = antigravity_facts(field(a, "agentSessionId", "sessionId")) or ("", "")
             screen = signals.screen.get(handle, {}) if signals and signals.room == identity else {}
             status, main = mapping(a.get("programStatus")), mapping(a.get("mainAgent"))
             message = field(status, "message")
             if signals and signals.room == identity and signals.quotes:
-                message = field(a, "lastAssistantMessage") or message
+                progress = screen.get("progress") if a.get("state") == "working" else ""
+                message = progress or message or field(a, "lastAssistantMessage")
             error = ""
             if main.get("outcome") == "failure":
                 error = "failed-" + str(main.get("stateStartedAt") or a.get("stateStartedAt"))
