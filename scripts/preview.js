@@ -1,7 +1,24 @@
 // Headless scene check for Linux with gjs and Cairo. Run from the repository root.
 const C=imports.cairo, GLib=imports.gi.GLib;
-const source=['model','ledger','journey','trophies','world','weather','paths','life','creatures','curios','folk','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
-const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife,HearthLedger}')();
+const source=['model','ledger','journey','trophies','world','weather','paths','life','creatures','curios','folk','pixels','art'].map(n=>imports.byteArray.toString(GLib.file_get_contents('plugin/panel/'+n+'.js')[1])).join('\n');
+const game=Function(source+'\nreturn {Hall,HubWorld,Atelier,GuildLife,HearthLedger,GuildPixels}')();
+// The pixel layer without a browser canvas: every run of equal pixels becomes one box.
+{
+  const P=game.GuildPixels,{width:W,height:H,buf,begin}=P;let size=1,ox=0,oy=0;
+  P.ready=()=>true;
+  P.begin=(pixel,x,y,whole)=>{
+    size=pixel;const at=v=>(whole?Math.round(v/pixel):v/pixel)*pixel;
+    ox=at(x)-W/2*pixel;oy=at(y)-(H-52)*pixel;begin(pixel,x,y,whole);
+  };
+  P.end=g=>{
+    const [l,t,r,b]=P.area();
+    for(let y=t;y<b;y++)for(let x=l,e;x<r;x=e){
+      const c=buf[y*W+x];for(e=x+1;e<r&&buf[y*W+e]===c;)e++;
+      if(c>>>24){g.fillStyle='#'+[c,c>>>8,c>>>16,c>>>24].map(v=>(v&255).toString(16).padStart(2,'0')).join('');g.fillRect(ox+x*size,oy+y*size,(e-x)*size,size)}
+      buf.fill(0,y*W+x,y*W+e);
+    }
+  };
+}
 function color(c){
   return [c.slice(1,3),c.slice(3,5),c.slice(5,7),c.slice(7,9)||'ff'].map(n=>parseInt(n,16)/255);
 }
@@ -15,6 +32,8 @@ function render(room,t,path){
   const g={
     clip(rule){ctx.setFillRule(rule==='evenodd'?C.FillRule.EVEN_ODD:C.FillRule.WINDING);ctx.clip();ctx.setFillRule(C.FillRule.WINDING)},rect(x,y,w,h){ctx.rectangle(x,y,w,h)},clearRect(){},save(){ctx.save()},restore(){ctx.restore()},translate(x,y){ctx.translate(x,y)},rotate(a){ctx.rotate(a)},scale(x,y){ctx.scale(x,y)},
     createRadialGradient(...args){const val=new C.RadialGradient(...args);return {val,addColorStop(s,c){val.addColorStopRGBA(s,...color(c))}}},
+    // The layer is drawn in the coordinates of the map.
+    transform(){ctx.identityMatrix()},
     beginPath(){ctx.newPath()},moveTo(x,y){ctx.moveTo(x,y)},lineTo(x,y){ctx.lineTo(x,y)},closePath(){ctx.closePath()},
     fill(){apply(this.fillStyle);ctx.fillPreserve()},stroke(){apply(this.strokeStyle);ctx.setLineWidth(this.lineWidth);ctx.stroke()},
     fillRect(x,y,w,h){ctx.newPath();ctx.rectangle(x,y,w,h);apply(this.fillStyle);ctx.fill()},

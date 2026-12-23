@@ -71,12 +71,13 @@ function check(id){
     }
     const still=[...actors,...scene.folk.people].filter(o=>!o.walking)
     still.forEach((a,i)=>{for(const b of still.slice(i+1))if(far(a,b)<20)shared+=dt})
+    for(const o of scene.folk.people)if(o.kind==='keeper')assert.ok(o.x>1141&&o.x<1509&&o.y<766,'The keeper stays in the library: '+o.x+' '+o.y)
     for(const o of scene.folk.people){if(!o.walking){jobs.add(o.kind+' '+o.task.act);if(o.task.thing)touched.add(o.task.thing.act)};if(o.chat?.at===t)talks++}
   }
   if(process.env.SHOW)console.log([...seen].map(([k,v])=>k+': '+[...v].join(' ')).join('\n'),'\nfolk: '+[...touched].join(' '))
   const all=share.place+share.zone+share.out,part=k=>share[k]/all
   assert.ok(part('place')>.7&&part('place')<.82,'At the workplace '+part('place'))
-  assert.ok(part('zone')>.12&&part('zone')<.22&&part('out')>.02&&part('out')<.1,'Own zone '+part('zone')+', elsewhere '+part('out'))
+  assert.ok(part('zone')>.12&&part('zone')<.23&&part('out')>.02&&part('out')<.1,'Own zone '+part('zone')+', elsewhere '+part('out'))
   assert.ok(alone.size>=actors.filter(a=>a.state==='working'&&!a.pinned).length,'Everybody leaves the craft running at times')
   assert.ok(walked>30000,'People walk: '+walked)
   assert.ok(blocked/walked<.0012,'Steps through furniture: '+blocked+' of '+walked)

@@ -551,9 +551,92 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
 .skyBook strong{color:var(--gold)}
 @media(max-width:420px){.modes svg{display:none}}
 .atlasWrap{position:relative}
+.skyBook>.atlasWrap{padding:0;margin:10px 13px}
 .starHit{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;padding:0;background:transparent;border:1px solid transparent;border-radius:50%}
 .starHit:hover,.starHit:focus-visible{border-color:#ffe5aa;box-shadow:0 0 10px #ffd38085;background:#ffd58126}
 #honours .starred{background:#50333a;box-shadow:inset 0 0 0 1px #f8c782}
+
+/* 0.9: signs of who waits, branch flags, the star card, the chronicle and the narrow mode */
+#callers{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.caller{position:absolute;left:0;top:0;width:42px;height:42px;padding:0;border-radius:50%;pointer-events:auto;background:#2a1c33f2;border:2px solid #ffc24d;box-shadow:0 0 0 3px #ffb43e38,0 3px 10px #0a0514b0}
+.caller:hover,.caller:focus-visible{background:#45294a;border-color:#ffe2a0}
+.caller canvas{width:34px;height:36px;margin-top:-1px;border-radius:50%}
+.caller .ray{position:absolute;left:50%;top:50%;width:0;height:0}
+.caller .ray:after{content:'';position:absolute;left:23px;top:-7px;border:7px solid transparent;border-left-color:#ffc24d;border-right:0}
+.caller b{position:absolute;right:-7px;top:-7px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#ffc24d;color:#2b1730;font:700 12px/19px system-ui,sans-serif}
+.caller span{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:16px;padding:0 7px;border-radius:7px;background:#241b2df0;color:#ffe2a0}
+@media(prefers-reduced-motion:no-preference){.caller{animation:call 1.7s ease-in-out infinite}}
+@keyframes call{50%{box-shadow:0 0 0 7px #ffb43e14,0 3px 10px #0a0514b0}}
+.pager button[data-wait]:not([data-wait=""]){position:relative;color:#ffd37a}
+.pager button[data-wait]:not([data-wait=""]):after{content:attr(data-wait);position:absolute;right:-3px;top:-7px;min-width:15px;height:15px;border-radius:8px;background:#ffc24d;color:#2b1730;font:700 11px/15px system-ui,sans-serif}
+.hotspot[data-spot=desk]{border-radius:8px}
+#dashboard .branch[data-flag]:before{content:'';display:inline-block;width:13px;height:10px;margin-right:6px;background:var(--flag);clip-path:polygon(0 0,100% 50%,0 100%)}
+#dashboard .branch[data-flag="1"]:before{clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.starHit.lit{border-color:#ffe5aa;background:#ffd58140}
+.skyBook>#starInfo{display:flex;align-items:center;gap:12px;padding:9px 13px;border-block:1px solid #a87c4f;background:#2a1f33}
+#starInfo>div:nth-child(2){flex:1;min-width:0}
+#starInfo canvas{width:48px;height:51px;image-rendering:pixelated;display:block}
+#starName{color:var(--gold);font-size:18px}
+#starMeta{display:block;margin:1px 0 5px}
+#starChain{display:flex;flex-wrap:wrap;gap:4px 16px}
+#starChain button{position:relative;padding:2px 9px;font-size:14px;background:#1c1629}
+#starChain button+button:before{content:'→';position:absolute;left:-15px;color:#c9a374;pointer-events:none}
+#starChain .on{border-color:var(--gold);color:var(--gold)}
+#starGo{flex:none}
+.sectionTitle #chronicle{margin-left:auto;margin-right:8px;white-space:nowrap}
+#chronicle svg{width:14px;height:14px;margin-right:5px}
+#shift{width:min(940px,96vw);background:linear-gradient(#2c2136,#1a1524)}
+#shiftSum{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0 12px}
+#shiftSum li{flex:1 1 130px;padding:7px 11px;border:1px solid #54415c;border-radius:8px;background:#211a2c}
+#shiftSum b,#shiftSum span{display:block;overflow-wrap:anywhere}
+#shiftSum b{font-size:18px;line-height:1.25;color:var(--gold)}
+#shiftSum span{font-size:13px;color:var(--dim)}
+.shiftBody{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:14px;align-items:start}
+#replay{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #6a4f52;image-rendering:auto;background:#151322}
+#lanesDay{--who:112px;position:relative;max-height:min(46vh,400px);overflow:auto;padding-right:8px}
+.hours{position:relative;height:18px;margin-left:var(--who);font-size:12px;color:var(--dim)}
+.hours span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.shiftLane{display:flex;align-items:center;height:31px}
+.shiftHero{width:var(--who);flex:none;justify-content:flex-start;gap:6px;padding:0 6px 0 0;border:0;background:none;text-align:left;font-size:14px}
+.shiftHero:disabled{opacity:.7}
+.shiftHero canvas{width:25px;height:27px;flex:none}
+.shiftHero span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shiftBar{position:relative;flex:1;height:15px;border-radius:4px;background:#120e1c}
+.shiftBar i{position:absolute;top:0;bottom:0;border-radius:2px;background:#4b5f9c}
+.shiftBar .s1{background:#43b985}.shiftBar .s2{background:#ffb93f}
+.shiftBar b{position:absolute;top:-5px;transform:translateX(-50%);color:#fff3c4;font-size:14px;line-height:24px;text-shadow:0 0 3px #2b1730,0 0 3px #2b1730}
+.rail{position:absolute;left:var(--who);right:8px;top:16px;bottom:0;pointer-events:none}
+.nowLine{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff0c4;box-shadow:0 0 5px #ffd57c}
+.playline{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
+#play{width:38px;height:34px;padding:0;color:var(--gold)}
+#moment{flex:1;padding:0;accent-color:#ffce85}
+#momentTime{min-width:46px;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+@media(max-width:700px){.shiftBody{grid-template-columns:minmax(0,1fr)}#lanesDay{max-height:none;--who:96px}#shiftSum li{flex-basis:40%}}
+@media(max-width:560px){#starInfo{flex-wrap:wrap}#starGo{width:100%}}
+#slim{padding:7px;margin-left:6px;background:none;border-color:transparent;color:var(--dim)}
+#slim[aria-pressed=true]{color:var(--gold);border-color:#70503d;background:#3d2d2f}
+body.slim main{height:100vh;height:100dvh;min-height:0}
+body.slim header{min-height:0;height:44px;padding:0 8px;flex-wrap:nowrap}
+body.slim .brand,body.slim nav,body.slim #lang,body.slim #talk,body.slim #speed,body.slim #full,
+body.slim .place,body.slim #sky,body.slim .mapTools,body.slim #overview,body.slim .stage .zoom,body.slim .stage .pager,body.slim #hints,body.slim footer,
+body.slim #dashboard .summary button,body.slim .modes,body.slim .find~.rowTools,body.slim .rosterTools,body.slim #dashboard .sectionTitle,body.slim #events,body.slim #cadence,body.slim #mishap,
+body.slim .member .meta,body.slim .member .branch,body.slim .member .identityLine small,body.slim .member .moreInfo,body.slim #dashboard hr{display:none!important}
+body.slim #rooms{flex:1;width:auto;max-width:none}
+body.slim .tools{margin-left:8px}
+body.slim .layout{display:flex;flex-direction:column;flex:1;min-height:0}
+body.slim #stage{flex:none;height:clamp(150px,34vh,300px);min-height:0}
+body.slim #dashboard,body.slim #dashboard[hidden]{display:block!important;flex:1;width:100%;min-height:0;overflow:auto;padding:8px 10px;border:0}
+body.slim #dashboard .summary{display:none}
+body.slim #metrics{margin:0 0 7px}
+body.slim #metrics button{padding:4px 8px;min-height:0}
+body.slim .member{contain-intrinsic-height:auto 50px;margin:0 0 5px;padding:3px 6px}
+body.slim .member .find{padding:2px 0}
+body.slim .member canvas{width:34px;height:37px;margin-right:8px}
+body.slim #dashboard .member .copy{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:baseline;min-width:0}
+body.slim .member .identityLine,body.slim .member .timeLine{margin:0;white-space:nowrap}
+body.slim .member .timeLine{grid-area:1/2;justify-self:end}
+body.slim .member .taskLine{grid-column:1/-1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.slim .member .tool{display:none}
 </style>
 </head>
 <body>
@@ -577,6 +660,7 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
       <select id="speed" aria-label="Частота анимации">
         <option value="48">48 FPS</option><option value="24">24 FPS</option><option value="12">12 FPS</option><option value="6">6 FPS</option><option value="0">Статика</option>
       </select>
+      <button id="slim" aria-pressed="false" aria-label="Узкий режим" title="Узкий режим" hidden><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M14 3v18M6 8h5m-5 4h5m-5 4h3"/></svg></button>
       <button id="full" aria-label="Полный экран" title="Полный экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
     </div>
   </header>
@@ -589,6 +673,7 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
       <button id="speech" class="utterance" data-ui hidden></button>
       <button id="speechB" class="utterance" data-ui hidden></button>
       <button id="speechC" class="utterance" data-ui hidden></button>
+      <div id="callers" data-ui></div>
       <div id="sceneNote" class="sceneNote" data-ui hidden></div>
       <div id="picker" data-ui hidden><span id="pickerText" role="status"></span><button id="pickerStop" type="button">Отмена</button></div>
       <div class="place" data-ui>
@@ -653,7 +738,7 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
       </div>
       <div id="crew" aria-label="Задачи и статусы"></div>
       <div class="journal">
-        <div class="sectionTitle"><h2>События</h2><button id="history" aria-expanded="false">Показать все</button></div>
+        <div class="sectionTitle"><h2>События</h2><button id="chronicle" title="Что команда сделала за день"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Летопись</button><button id="history" aria-expanded="false">Показать все</button></div>
         <ol id="events"></ol>
       </div>
       <div id="notice" role="status"></div>
@@ -676,6 +761,11 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
   <div class="top"><h2 id="cabinetTitle">Полка трофеев</h2><button class="close" aria-label="Закрыть">×</button></div>
   <div class="skyBook">
     <div class="atlasWrap"><canvas id="atlas" width="640" height="176" role="img" aria-label="Созвездие проекта"></canvas><div id="starLinks"></div></div>
+    <div id="starInfo" hidden>
+      <div id="starFace"></div>
+      <div><strong id="starName"></strong><small id="starMeta"></small><div id="starChain" aria-label="Цепочка задач"></div></div>
+      <button id="starGo">Показать на карте</button>
+    </div>
     <div><strong>Развитие поселения</strong><p id="progressText"></p><button id="visitTown">Показать на карте</button></div>
   </div>
   <p id="tally"></p><ol id="honours"></ol>
@@ -685,6 +775,20 @@ button.owner:hover{color:var(--gold);text-decoration:underline}
   <div id="planBody"><canvas id="cords" aria-hidden="true"></canvas><div id="chiefs"></div><div id="lanes"></div></div>
   <ul id="insights" aria-label="Наблюдения"></ul>
   <small>Нити показывают, кто кому поручил работу. Нажми на карточку, чтобы найти агента на карте.</small>
+</dialog>
+<dialog id="shift" aria-labelledby="shiftTitle">
+  <div class="top"><h2 id="shiftTitle">Летопись смены</h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
+  <ul id="shiftSum" aria-label="Итоги"></ul>
+  <div class="shiftBody">
+    <canvas id="replay" width="480" height="360" role="img" aria-label="Повтор дня на карте"></canvas>
+    <div id="lanesDay"></div>
+  </div>
+  <div class="playline">
+    <button id="play" type="button" aria-label="Повтор дня"></button>
+    <input id="moment" type="range" min="0" max="1000" value="1000" aria-label="Время">
+    <time id="momentTime"></time>
+  </div>
+  <small id="shiftHint">Полоса каждого героя: зелёная — работал, жёлтая — ждал тебя, синяя — отдыхал.</small>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="top"><h2 id="guideTitle">Полевой атлас</h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
@@ -1068,7 +1172,25 @@ globalThis.GuildText=(()=>{
   "Ори": "Ori",
   "Рой": "Roy",
   "Астрид": "Astrid",
-  "Элио": "Elio"
+  "Элио": "Elio",
+  "Узкий режим": "Narrow mode",
+  "Обычный вид": "Normal view",
+  "Карта пяти зон": "Map of the five zones",
+  "Кто ждёт ответа": "Who is waiting for you",
+  "стр.": "p.",
+  "Летопись": "Chronicle",
+  "Летопись смены": "Shift chronicle",
+  "Что команда сделала за день": "What the team did today",
+  "Итоги": "Summary",
+  "Повтор дня": "Replay the day",
+  "Повтор дня на карте": "Replay the day on the map",
+  "Время": "Time",
+  "Пауза": "Pause",
+  "Ждали тебя": "Waited for you",
+  "Дольше всех работал": "Longest working",
+  "Уже ушёл": "Left",
+  "Летопись начинается с этой минуты": "The chronicle starts now",
+  "Полоса каждого героя: зелёная — работал, жёлтая — ждал тебя, синяя — отдыхал.": "Each hero’s bar: green for working, yellow for waiting for your answer, blue for resting."
 };
   const fr={
     "Цепочка задач":"Parcours des tâches",
@@ -1511,7 +1633,25 @@ globalThis.GuildText=(()=>{
   "Иглобрюх": "Poisson-globe",
   "Китёнок": "Baleineau",
   "Саламандра": "Salamandre",
-  "Карп": "Carpe"
+  "Карп": "Carpe",
+  "Узкий режим": "Mode compact",
+  "Обычный вид": "Vue normale",
+  "Карта пяти зон": "Carte des cinq zones",
+  "Кто ждёт ответа": "Qui attend ta réponse",
+  "стр.": "p.",
+  "Летопись": "Chronique",
+  "Летопись смены": "Chronique du jour",
+  "Что команда сделала за день": "Ce que l’équipe a fait aujourd’hui",
+  "Итоги": "Bilan",
+  "Повтор дня": "Revoir la journée",
+  "Повтор дня на карте": "La journée rejouée sur la carte",
+  "Время": "Heure",
+  "Пауза": "Pause",
+  "Ждали тебя": "En attente",
+  "Дольше всех работал": "Le plus actif",
+  "Уже ушёл": "Déjà parti",
+  "Летопись начинается с этой минуты": "La chronique commence maintenant",
+  "Полоса каждого героя: зелёная — работал, жёлтая — ждал тебя, синяя — отдыхал.": "Barre de chaque héros : vert au travail, jaune en attente de ta réponse, bleu au repos."
 };
   let lang='en';
   function t(value){
@@ -1640,6 +1780,8 @@ globalThis.Hall = (() => {
       add('chef',6,'Бри','202071','Собрать релизный пакет','','Codex','GPT-6.2 Sol','high');
       add('keeper',7,'Селена','313180','Обновить указатель документации','','Claude','Sonnet 5.6','high');
     }
+    const branches=['feature/search','fix/import','docs/guide'];
+    for(const a of room.agents)a.branch??=a.role?'main':branches[hash(a.id)%3];
     for(const a of room.agents)if(a.id!=='captain')a.parentId=a.role==='aide'||hash(a.id)%2?'captain':'navigator';
     return room;
   }
@@ -1918,6 +2060,177 @@ globalThis.HearthLedger=(()=>{
     return dirty;
   }
   return {prune,observe};
+})();
+</script>
+<script>// Quiet signs on the map: where somebody waits outside the window, how the five zones
+// are doing and which branch a hero works in. Nothing here moves the camera or makes a sound.
+globalThis.HearthSignals=(()=>{
+  const waits=a=>a.state==='waiting'||a.state==='blocked';
+  // Marks on the border of the free part of the window, on the way from its middle to a hero.
+  // Whoever comes first matters most: marks that would touch join the earlier one.
+  function markers(v,people,box,gap=54){
+    const l=box.l,u=box.t,r=v.w-box.r,b=v.h-box.b,cx=(l+r)/2,cy=(u+b)/2,out=[];
+    if(r<=l||b<=u)return out;
+    for(const a of people){
+      const [x,y]=v.toScreen(a.x,a.y-40);
+      if(x>=l&&x<=r&&y>=u&&y<=b)continue;
+      const dx=x-cx,dy=y-cy,k=Math.min((r-l)/2/Math.abs(dx),(b-u)/2/Math.abs(dy));
+      const mark={x:cx+dx*k,y:cy+dy*k,angle:Math.atan2(dy,dx),ids:[a.id]};
+      const near=out.find(m=>Math.hypot(m.x-mark.x,m.y-mark.y)<gap);
+      if(near)near.ids.push(a.id);else out.push(mark);
+    }
+    return out;
+  }
+  function zones(actors,zoneOf){
+    const out=Array.from({length:5},()=>({state:'',working:0,waiting:0,done:0}));
+    for(const a of actors){
+      const z=out[zoneOf(a)];if(!z)continue;
+      z[waits(a)?'waiting':a.state==='working'?'working':'done']++;
+      z.state=z.waiting?'waiting':z.working?'working':'done';
+    }
+    return out;
+  }
+  // A branch keeps its flag for good. Only its hash and a number are stored, never its name.
+  const trunk=name=>['main','master','trunk'].includes(name);
+  function flags(branches,book=[]){
+    const names=[...new Set(branches.filter(Boolean))],keys=new Map(names.map(n=>[Hall.hash(n),n]));
+    let rows=book.filter(row=>Array.isArray(row)&&Number.isInteger(row[1])&&row[1]>0&&row[1]<16).map(row=>[...row]);
+    const of=new Map();
+    for(const [key,index] of rows)if(keys.has(key)&&!trunk(keys.get(key)))of.set(keys.get(key),index);
+    for(const name of names){
+      if(of.has(name))continue;
+      if(trunk(name)){of.set(name,0);continue}
+      const key=Hall.hash(name),shown=new Set(of.values()),known=new Set(rows.map(row=>row[1]));
+      const order=Array.from({length:15},(_,i)=>1+(key+i)%15);
+      // A flag nobody ever had, then one that nobody here has, then any.
+      const index=order.find(i=>!known.has(i)&&!shown.has(i))??order.find(i=>!shown.has(i))??order[0];
+      of.set(name,index);rows=rows.filter(row=>row[0]!==key);rows.push([key,index]);
+    }
+    for(let i=0;rows.length>40&&i<rows.length;)keys.has(rows[i][0])?i++:rows.splice(i,1);
+    return {book:rows.slice(-40),of};
+  }
+  const cloth=[['#ffd166','#a8701f'],['#ff7d6b','#9c3140'],['#c793ff','#6a3fae'],['#62dcf0','#1f7391'],
+    ['#ff9fd0','#a8407c'],['#b5e35f','#54832b'],['#f3ead7','#8b7a86'],['#ff9f4a','#a34b1d']];
+  const look=i=>({color:cloth[i%8][0],dark:cloth[i%8][1],shape:i<8?0:1});
+  // A pennant on a pole behind the shoulder. Two shapes, so that colour is not the only sign.
+  function pennant(kit,x,y,index,t){
+    const {color,dark,shape}=look(index),{r}=kit;
+    kit.local(x,y,1,0,()=>{
+      r(-1,0,4,46,'#1a1026');r(0,1,2,44,'#c99a6a');r(-1,-2,4,3,'#ffe39a');
+      for(let j=0;j<8;j++){
+        const u=3+j*2,v=2+Math.round(Math.sin(t*2.6-j*.7+x)*(j>2?1:0));
+        const h=shape?12:12-j*1.25,top=shape?0:j*.6,cut=shape&&j>4?(j-4)*1.6:0;
+        r(u,v+top-1,2,h+2,'#1a1026');r(u,v+top,2,h,color);r(u,v+top+h-3,2,3,dark);
+        if(cut)r(u,v+6-cut,2,cut*2,'#1a1026');
+        if(shape===0&&j===2)r(u,v+4,2,3,'#fff6dd');
+      }
+    });
+  }
+  return {markers,zones,flags,look,pennant,waits};
+})();
+</script>
+<script>// The day of the team as a list of changes: [time, hero, state]. No titles, no words, no
+// session ids. The rows of one project live for a day and are only kept on this computer.
+globalThis.HearthShift=(()=>{
+  const HOUR=3600000,DAY=24*HOUR,GAP=12*60000,SAVE=5*60000,MOST=480;
+  // 0 rests, 1 works, 2 waits for a person, 3 is not known or has left.
+  const code=state=>state==='working'?1:state==='waiting'||state==='blocked'?2:state==='done'?0:3;
+  // With a partial answer nobody is said to have left.
+  function note(settings,team,now=Date.now(),first=false,partial=false){
+    const book=settings.shift??={at:now,rows:[]},last=new Map();
+    let rows=book.rows,dirty=false;
+    // The clock of the computer may be set back.
+    if(rows.some(row=>row[0]>now)){rows=rows.map(([t,key,s])=>[Math.min(t,now),key,s]);dirty=true}
+    for(const row of rows)last.set(row[1],row);
+    const add=(t,key,s)=>{const row=[t,key,s];rows.push(row);last.set(key,row);dirty=true};
+    // Nobody looked for a while: what happened then is not known, unless the agent says so below.
+    const paused=new Set();
+    if(first&&now-book.at>GAP)for(const [key,row] of [...last])if(row[2]!==3){add(Math.max(row[0],book.at),key,3);paused.add(key)}
+    const here=new Set();
+    for(const {key,state,stateStartedAt:start} of team){
+      if(here.has(key))continue;here.add(key);
+      const s=code(state),prev=last.get(key);
+      if(prev?prev[2]===s:s===3)continue;
+      const dated=start>0&&start<=now;
+      // An agent that kept its state through a pause also fills the pause.
+      add(dated&&(!prev||start>=prev[0])?start:dated&&paused.has(key)?prev[0]:now,key,s);
+    }
+    if(!partial)for(const [key,row] of [...last])if(row[2]!==3&&!here.has(key))add(now,key,3);
+    rows=rows.map((row,i)=>[row,i]).sort((a,b)=>a[0][0]-b[0][0]||a[1]-b[1]).map(([row])=>row);
+    // Of everything older than a day, or beyond the limit, only the state at the start stays.
+    const count=rows.length,extra=count>MOST?rows[count-MOST+new Set(rows.map(row=>row[1])).size]?.[0]??now:0;
+    const from=Math.max(now-DAY,extra),old=new Map();
+    for(const row of rows)if(row[0]<from)old.set(row[1],row[2]);
+    if(old.size)rows=[...[...old].filter(([,s])=>s!==3).map(([key,s])=>[from,key,s]),...rows.filter(row=>row[0]>=from)];
+    rows=rows.slice(-MOST);
+    if(rows.length!==count)dirty=true;
+    book.rows=rows;
+    if(!dirty&&Math.abs(now-book.at)<SAVE)return false;
+    book.at=now;return true;
+  }
+  function lanes(shift,now=Date.now()){
+    const rows=(shift?.rows||[]).filter(row=>row[0]<=now);
+    const from=Math.min(now-HOUR,Math.max(now-DAY,rows[0]?.[0]??now)),heroes=new Map();
+    for(const row of rows){if(!heroes.has(row[1]))heroes.set(row[1],[]);heroes.get(row[1]).push(row)}
+    const out=[];
+    for(const [key,list] of heroes){
+      const parts=[];
+      list.forEach(([t,,s],i)=>{
+        const a=Math.max(from,t),b=i+1<list.length?Math.max(from,list[i+1][0]):now,prev=parts.at(-1);
+        if(s===3||b<=a)return;
+        if(prev?.[0]===s&&prev[2]===a)prev[2]=b;else parts.push([s,a,b]);
+      });
+      if(parts.length)out.push({key,parts});
+    }
+    return {from,to:now,rows:out};
+  }
+  // The very end still belongs to the last part: that is "now".
+  const stateAt=(lane,time)=>(lane.parts.find(([,a,b])=>time>=a&&time<b)||lane.parts.findLast(([,,b])=>time===b))?.[0]??3;
+  // Hours in which nobody was seen take no time in the replay.
+  function clock(view,p){
+    const spans=[];
+    for(const [,a,b] of view.rows.flatMap(row=>row.parts).sort((x,y)=>x[1]-y[1])){
+      const top=spans.at(-1);
+      if(top&&a<=top[1])top[1]=Math.max(top[1],b);else spans.push([a,b]);
+    }
+    p=Math.max(0,Math.min(1,p));
+    if(!spans.length)return view.from+(view.to-view.from)*p;
+    let left=p*spans.reduce((n,[a,b])=>n+b-a,0);
+    for(const [a,b] of spans){if(left<b-a)return a+left;left-=b-a}
+    return spans.at(-1)[1];
+  }
+  // The other way round: where the replay stands at a time of the day.
+  function progress(view,time){
+    let lo=0,hi=1;
+    for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(clock(view,mid)<time)lo=mid;else hi=mid}
+    return hi;
+  }
+  function tally(view,trophies=[]){
+    let work=0,wait=0,top=null,best=0;
+    for(const {key,parts} of view.rows){
+      let mine=0;
+      for(const [s,a,b] of parts)if(s===1)mine+=b-a;else if(s===2)wait+=b-a;
+      work+=mine;if(mine>best){best=mine;top=key}
+    }
+    return {done:trophies.filter(row=>row.at>=view.from&&row.at<=view.to).length,work,wait,top};
+  }
+  // A day for the demo: everybody starts in the morning and ends in the state they have now.
+  function sample(team,now=Date.now()){
+    const rows=[],M=60000;
+    team.forEach((a,i)=>{
+      const dice=n=>Hall.hash(a.key+'-'+n)%1000/1000,end=Math.min(now,a.stateStartedAt>now-8*HOUR?a.stateStartedAt:now-(6+i%5*4)*M);
+      let t=now-9*HOUR+(i*7+dice(0)*20)*M,n=1,s=1;
+      while(t<end-6*M){
+        rows.push([Math.round(t),a.key,s]);
+        t+=(s===1?24+dice(n)*62:s===2?5+dice(n)*16:9+dice(n)*28)*M;
+        s=s===1?dice(n+100)<.42?2:0:1;n++;
+      }
+      const now_=code(a.state);
+      if(now_!==3)rows.push([Math.round(Math.max(end,now-9*HOUR)),a.key,now_]);
+    });
+    return {at:now,rows:rows.sort((a,b)=>a[0]-b[0])};
+  }
+  return {note,lanes,stateAt,clock,progress,tally,sample};
 })();
 </script>
 <script>// A 96 × 72 tile map. Each theme is painted once into a pixel buffer, lit in
@@ -2243,7 +2556,7 @@ globalThis.HubWorld=(()=>{
       if(cover(x,y)!=='ground'||[0,-3,3,-5*W,-5*W-3,-5*W+3].some(d=>leaf[m+d]||!bare.has(px[m+d]&0xffffff)))continue;
       grass.push([x,y,5+floor(h2(i,3,83)*4)]);
     }
-    return {width,height,rows,grass,runs:Int32Array.from(out),covered,crowns:live.map(({x,y,w,h,x0,y0,power,leaf,back,over,id,twigs,glints,spots})=>({id,x,y,w,h,foot:[x0,y0],power,leaf,back,over,twigs,glints,spots}))};
+    return {width,height,rows,grass,runs:Int32Array.from(out),covered,crowns:live.map(({x,y,w,h,x0,y0,power,needles,weeps,leaf,back,over,id,twigs,glints,spots})=>({id,x,y,w,h,needles,weeps,foot:[x0,y0],power,leaf,back,over,twigs,glints,spots}))};
   }
   // The sheet for the current light, handed over once so that only the canvas keeps it.
   function foliage(){
@@ -2308,6 +2621,7 @@ globalThis.HubWorld=(()=>{
     crimson:['#33122a','#661c38','#9c2c3e','#cc4541','#ec6f4b','#ffab6e'],
     orange:['#40192c','#803032','#bd5630','#e58433','#fbb145','#ffe07e'],
     amber:['#46262c','#875329','#c1852f','#e8b43d','#fdd85e','#fff3a4'],
+    willow:['#1b2a2c','#35502f','#577537','#829a40','#adb953','#dedc92'],
     olive:['#1c2632','#33453a','#54673b','#7e8c42','#adb055','#e0d684'],
     green:['#12232e','#1f423d','#326643','#53894a','#86b157','#c6d97b'],
     pine:['#0f1e2d','#183a40','#24564f','#36755a','#5b9a66','#9ac481'],
@@ -2426,6 +2740,42 @@ globalThis.HubWorld=(()=>{
       if(rnd(3)){box(u,v,2,1,p[3]);dot(u,v-1,p[4])}
       else{box(u,v,3,1,p[3]);box(u+1,v-1,1,3,p[4]);dot(u+1,v+1,p[2])}
     }
+  }
+  // A weeping willow is a fountain: shoots leave the top on all sides, bend over and hang down in long
+  // thin lashes, nearly to the ground. They gather into locks with pointed ends, and in front they
+  // part, so that the short trunk shows. R is how far they reach, H the height of the tree.
+  function weeping(x,y,R1,H,p){
+    const k=H/94,lift=.26,arc=H*.4,s=round(x)*7+round(y),lashes=[];
+    shade(x+4*k,y,R1*1.02,R1*.24);
+    for(const [reach,rise,part] of [[1,0,1],[.74,.05,.8],[.44,.02,.6]]){
+      const n=round(PI*2*R1*reach/2.3);
+      for(let i=0;i<n;i++){
+        const q=(i+h2(i,s,1)*.8)/n*2*PI,u=sin(q),v=cos(q),c=q*R1*reach/(8.5*k)+h2(s,1,2),lock=h2(floor(c),s,3+round(reach*10)),tip=abs(c%1-.5)*2;
+        const r=R1*reach*(.9+lock*.16-tip*tip*.05);
+        // In front of the trunk a gap stays open, at the back the curtain is whole.
+        const gate=v>0&&abs(u*r)<R1*.3?(1-abs(u*r)/(R1*.3))**.7*H*.27:0;
+        lashes.push({u,v,r,top:H*(1-rise)*(.965+lock*.035-h2(i,s,4)*.015),end:(6+tip**1.6*13+lock*9+h2(i,s,5)*3)*k+gate+(1-reach)*H*.24,tone:(lock-.5)*1.7+.5-tip*tip*1.5-(c%1-.5)*.8+(h2(i,s,6)-.5)*.5,i});
+      }
+    }
+    lashes.sort((a,b)=>a.v*a.r-b.v*b.r);
+    // Up to where a lash bends it runs outwards, below that it only falls. Seen a little from above.
+    const lash=({u,v,r,top,end,tone,i},edge)=>{
+      const drop=top-arc-end+0,long=arc+max(0,drop);let px0=null;
+      for(let j=0;j<long;j++){
+        const f=min(1,j/arc),out=sin(f*PI/2)**.86*r,X=round(x+out*u+(j>arc?sin(j*.07+i)*.5:0)),Y=round(y-top+(1-cos(f*PI/2))*arc*.92+max(0,j-arc)+out*v*lift);
+        if(edge){box(X-1,Y-1,3,3,p[0]);continue}
+        const fall=max(0,j-arc)/max(1,drop),l=2.55+tone+(1-f)*1.1-u*.8+(v<0?-1.5:v*.3)-fall*(1-fall)*1.1+(j%7===i*3%7?.7:0);
+        const w=px0!==null&&abs(X-px0)>1?abs(X-px0):1;box(min(X,px0??X),Y,w,1,p[clamp(round(l),v<0?0:1,l>4.6&&j%7===i*3%7?5:4)]);
+        // Narrow leaves stand off to both sides and point down.
+        if(f===1&&(j+i)%4===0)box(X+(j+i&4?1:-1),Y,1,2,p[clamp(round(l-.7),v<0?0:1,4)]);
+        px0=X;
+      }
+    };
+    const back=lashes.filter(l=>l.v<0),front=lashes.filter(l=>l.v>=0);
+    living(x,y,1.1*k,()=>{if(tag)crowns[tag-1].weeps=true;for(const l of lashes)lash(l,true);for(const l of back)lash(l)});
+    trunk(x,y,13*k,H*.5,R.bark,-4*k);line(x-3*k,y-H*.36,x-R1*.42,y-H*.66,R.bark[1],max(2,4*k));line(x-3*k,y-H*.38,x+R1*.4,y-H*.68,R.bark[1],max(2,4*k));
+    for(let i=0;i<5;i++)clump(x+(i-2)*4.4*k,y-1,max(2,3.4*k),2.2,R.green);
+    living(x,y,1.1*k,()=>{if(tag)crowns[tag-1].weeps=true;for(const l of front)lash(l)});
   }
   function trunk(x,y,w,h,p,lean=0){
     for(let j=0;j<h;j++){
@@ -2603,7 +2953,7 @@ globalThis.HubWorld=(()=>{
       shade(x+6,y+1,30*k,9*k);
       if(v===3&&T.id===0){ // pine
         trunk(x,y,7*k,18*k,R.bark);
-        living(x,y,.8*k,()=>{for(let i=0;i<4;i++){const b=(26-i*5)*k,h=22*k,t=y-(14+i*15)*k;for(let j=0;j<h;j++){const n=b*(1-j/h)+((j%5)<2?2:0);box(x-n-1,t-j,2*n+2,1,p[0]);box(x-n,t-j,2*n,1,p[1]);box(x-n+1,t-j,n*1.2,1,p[2]);if(j%4===0)for(let a=-n;a<n*.4;a+=5)box(x+a,t-j,3,2,p[3]);if(j%7===0)box(x-n*.7,t-j,3,1,p[4])}}});
+        living(x,y,.8*k,()=>{if(tag)crowns[tag-1].needles=true;for(let i=0;i<4;i++){const b=(26-i*5)*k,h=22*k,t=y-(14+i*15)*k;for(let j=0;j<h;j++){const n=b*(1-j/h)+((j%5)<2?2:0);box(x-n-1,t-j,2*n+2,1,p[0]);box(x-n,t-j,2*n,1,p[1]);box(x-n+1,t-j,n*1.2,1,p[2]);if(j%4===0)for(let a=-n;a<n*.4;a+=5)box(x+a,t-j,3,2,p[3]);if(j%7===0)box(x-n*.7,t-j,3,1,p[4])}}});
         return;
       }
       if(v===5){ // birch
@@ -2615,8 +2965,9 @@ globalThis.HubWorld=(()=>{
         living(x,y,.9*k,()=>crown(x,y-54*k,[[-32,6,17],[32,7,17],[-17,-9,20],[18,-8,21],[0,-18,20],[0,4,17]].map(l=>l.map(n=>n*k)),T.leaf[1],7));return;
       }
       if(v===7){ // willow
-        trunk(x,y,10*k,44*k,R.bark,-5);living(x,y,1.2*k,()=>{crown(x-3,y-54*k,[[-15,0,15],[14,1,16],[0,-9,17]].map(l=>l.map(n=>n*k)),T.leaf[4],6);
-        for(let i=-28;i<27;i+=4){const n=(18+h2(i,3,1)*24)*k;for(let j=0;j<n;j+=2)box(x-3+i*k+sin(j*.16+i)*1.5,y-(52-abs(i)*.25)*k+j,2,2,T.leaf[4][j%6?2:4])}});return;
+        // The dice roll as they did for the crown it had before, so the woods around it stay the same.
+        const w=PW;PW=0;crown(x,y,[[-15,0,15],[14,1,16],[0,-9,17]].map(l=>l.map(n=>n*k)),p,6);PW=w;
+        weeping(x,y,33*k,66*k,T.id?R.green:R.willow);return;
       }
       const lean=v%2?5:-5;trunk(x,y,10*k,40*k,R.bark,lean);
       line(x+lean*.6,y-24*k,x-17*k,y-42*k,R.bark[2],3);line(x+lean*.6,y-26*k,x+18*k,y-44*k,R.bark[1],3);
@@ -3057,16 +3408,8 @@ globalThis.HubWorld=(()=>{
     // Riverside terrace with a low table. y is the front edge above the water.
     // The great growth on the southern bank.
     grove(x,y,v){
-      if(v===0)apart(534,()=>{ // weeping willow: braids of leaves fall from the crown, open in front of the trunk
-        shade(x+4,y,44,9);trunk(x,y,15,62,R.bark,-6);line(x-4,y-46,x-26,y-74,R.bark[2],5);line(x-4,y-48,x+24,y-76,R.bark[1],5);line(x-6,y-54,x-7,y-86,R.bark[2],4);
-        for(let i=0;i<5;i++)clump(x-11+i*6,y-1,4,2.4,R.green);
-        // One braid: leaf tufts that shrink and darken towards the tip.
-        const braid=(a,b,n,l)=>{const q=h2(a,b,31)*6.28;for(let j=0;j<n;j+=3){const e=j/n;clump(x+a+sin(q+j*.11)*1.5,y+b+j,e<.7?3:2,l-e*1.5,R.olive);if(j%9===3&&e<.8&&l>2.2)dot(x+a+sin(q+j*.11)*1.5-1,y+b+j-1,R.olive[5])}};
-        living(x,y,.8,()=>{
-          for(let a=-34;a<=44;a+=6){const u=(a-4)/44;braid(a,-72+u*u*12,(26+22*u*u)*(.85+h2(a,1,30)*.3),1.35)}
-          crown(x+3,y-82,[[-25,9,13],[27,9,14],[-13,-4,17],[15,-5,17],[1,-13,17],[1,6,15]],R.olive,5);
-          for(let a=-38;a<=46;a+=5){const u=(a-4)/44,n=abs(a+3)<13?9+abs(a+3)*.8:(24+20*u*u)*(.8+h2(a,2,30)*.4);braid(a,-76+u*u*17,n,3-u*.7)}
-        });
+      if(v===0)apart(534,()=>{ // weeping willow
+        weeping(x,y,45,94,R.willow);
       });
       if(v===1){ // shelf fungi with pools of light
         shade(x,y,44,9);for(let j=0;j<92;j++){const b=13-j*.05+(j<9?(9-j)*.9:0);box(x-b-1,y-j,2*b+3,1,R.cream[0]);box(x-b,y-j,2*b+1,1,R.cream[1]);box(x-b,y-j,b,1,R.cream[2]);if(j%5===0)box(x-b+3,y-j,4,1,R.cream[3])}
@@ -3460,7 +3803,7 @@ globalThis.HubWorld=(()=>{
       casing(l,y,w,h,p,q,x);const rows=6,step=(h-13)/rows;for(let k=0;k<rows;k++){const b=round(y-7-k*step);if(k===3){for(let i=0;i<w-12;i+=9){box(l+6+i,b-11,8,11,p[1]);for(const j of [0,5]){box(l+7+i,b-10+j,6,4,p[3]);box(l+7+i,b-10+j,6,1,p[4]);dot(l+9+i,b-8+j,q[5])}}}else tomes(l+5,b,w-10,round(step)-3,v,x+k*5+y);plank(l+5,b,w-10,p,k,v===2)}
       // Name plate, books on top, and a light on the flank.
       box(x-9,y-h-1,19,6,q[1]);box(x-8,y-h,17,4,q[4]);for(let i=0;i<4;i++)box(x-5+i*3,y-h+1,2,2,q[1]);tomes(l+4,y-h-4,16,7,v,x+77);if(v===0)clump(l+w-8,y-h-6,5,3,R.olive);else lit(150,()=>gem(l+w-8,y-h-4,11,v===1?R.pink:R.ice));
-      ladder(side>0?l+w-20:l+6,y+1,h-14,v===2?R.panel:R.oak,side>0?-6:6);sconce(f+4,y-h+42,v,50);anchors.archive.shelves.push([x,y-h+22],[x,y-34]);anchors.archive.stops.push([x-side*4,y+12,x,y-34]);
+      ladder(side>0?l+w-20:l+6,y+1,h-14,v===2?R.panel:R.oak,side>0?-6:6);sconce(f+4,y-h+42,v,50);anchors.archive.shelves.push([x,y-h+22],[x,y-34]);if(y<740)anchors.archive.stops.push([x-side*4,y+12,x,y-34]);
     },
     // Long reading table with lamps, open books and two chairs. y is the front edge on the floor.
     readdesk(x,y,v,w=92){
@@ -3495,7 +3838,7 @@ globalThis.HubWorld=(()=>{
       if(k===1){clump(l+11,z-6,7,5,T.leaf[T.id?1:3]);clump(l+17,z-3,5,3.4,T.leaf[T.id?3:4]);cut(l+7,z-3,12,5,q[2]);for(let j=0;j<3;j++){const b=shelfInks[v][j+2];box(x+4+(j&1)*2,z-3-j*4,17,4,b[1]);box(x+4+(j&1)*2,z-3-j*4,16,3,b[3]);box(x+4+(j&1)*2,z-3-j*4,16,1,b[4]);box(x+17+(j&1)*2,z-2-j*4,2,2,paper)}}
       if(k===2){box(x-4,z-1,9,2,q[2]);box(x,z-4,1,4,q[4]);ball(x,z-11,8,8,v===2?R.blue:R.teal,.5);hoop(x,z-11,10,4,q[4]);for(const [a,b] of [[-4,-13],[1,-9],[3,-14]])box(x+a,z+b,3,2,T.id===1?R.violet[4]:R.green[4]);keepsake(l+9,z+1,3,v,9);keepsake(l+w-10,z+1,0,v,9)}
       if(k===3){for(let i=0;i<5;i++){const a=l+8+i*5;box(a,z-6-(i*5)%7,3,8+(i*5)%7,R.cream[i&1?4:3]);box(a,z-6-(i*5)%7,1,8+(i*5)%7,R.cream[5]);dot(a+1,z-6-(i*5)%7,R.cream[1])}box(l+6,z-1,25,3,p[1]);box(l+6,z-1,25,1,q[3]);sconce(l+w-10,z-5,v,50)}
-      if(k===4){oval(x+2,z,24,4,T.cloth[1][0]);oval(x+2,z-2,23,4,T.cloth[1][2]);oval(x+1,z-3,20,3,T.cloth[1][4]);anchors.archive.cat=[x+1,z-2]}
+      if(k===4){oval(x+2,z,20,4,T.cloth[1][0]);oval(x+2,z-2,19,4,T.cloth[1][2]);oval(x+1,z-3,16,3,T.cloth[1][4]);anchors.archive.cat=[x+1,z-2]}
       anchors.archive.shelves.push([x,y-24]);anchors.archive.stops.push([x-8,y+13,x-8,y-20]);
     },
     // The same shelf seen from its end: a wall of the maze that runs away from the viewer.
@@ -3821,7 +4164,7 @@ globalThis.HubWorld=(()=>{
       mist:[[0,88,440,34],[1096,88,440,34],[30,980,420,38],[560,986,420,36],[1090,980,420,38]],
       fireflies:[[40,820,330,130],[450,820,280,140],[806,820,280,140],[1150,820,330,130],[250,170,190,110],[1100,170,190,110]],
       meadows:[[340,200,58,22],[1196,200,58,22],[688,905,42,18]],
-      indoor:[[27,292,368,474],[1141,292,368,474],[432,297,672,475],[395,518,37,100],[1104,518,37,100],[480,12,576,262]],
+      indoor:[[13,292,388,476],[1135,292,388,476],[426,297,684,477],[395,518,37,100],[1104,518,37,100],[480,12,576,262]],
       command:{board:[768,470],tray:[716,520],bell:[842,503],perch:[768,424],seals:[...Array(9)].map((_,i)=>[656+i*28,543]),
         stage:[630,416,276,144],desk:[678,514,176,14],wall:[626,411,72,44]},
       kitchen:{counter:[88,651,242,14],clip:651,stations:[[121,661],[210,661],[296,661]],seats:[[121,716],[296,716]],hood:[210,574],door:[346,640]},
@@ -4065,6 +4408,35 @@ globalThis.HubWorld=(()=>{
     if(T.id===2)for(let i=-6;i<w+6;i+=26){box(x+i,y,25,18,R.blue[1]);for(let a=0;a<3;a++)for(let b=0;b<2;b++){box(x+i+1+a*8,y+1+b*9,7,8,R.blue[2]);box(x+i+1+a*8,y+1+b*9,7,1,R.blue[4]);line(x+i+2+a*8,y+7+b*9,x+i+6+a*8,y+3+b*9,R.blue[3])}}
     box(x-8,y+18,w+16,5,T.frame[0]);box(x-7,y+18,w+14,3,T.frame[4]);box(x-7,y+18,w+14,1,T.frame[5]);
     if(T.id===0)litter(x+w/2,y+5,w*.46,7,w/12,T.leaf.slice(0,3));
+  }
+  // The roof is lifted off for the viewer, its rim stays on the side walls: the same tiles, rock
+  // or solar cells as over the back wall. x is the inner edge, side tells where the outside is.
+  // Uses no dice, so nothing else on the map changes its place.
+  function rim(x,y,h,w,side){
+    const p=T.top,a=side<0?x-w:x,f=T.frame,out=side<0?a-1:a+w;
+    for(let i=0;i<(side<0?5:9);i++)box(side<0?out-1-i:out+1+i,y+6,1,h-2,'#150c24'+['78','66','52','40','30','24','1a','10','08'][i]);
+    box(a-1,y-1,w+2,h+2,p[0]);
+    if(T.id===0)for(let k=0;k*6<w-2;k++)for(let j=-(k&1)*4;j<h;j+=9){
+      const u=side<0?a+w-8-k*6:a+k*6,l=max(0,j),n=min(h,j+8)-l,r=h2(j,k,x),t=r>.8?4:r<.2?2:3;if(n<2)continue;
+      const b=max(a,u),e=min(a+w,u+8)-b;box(b,y+l,e,n,p[t-(k?1:0)]);box(b,y+l,e,1,p[t+1-(k?1:0)]);box(b,y+l+n-1,e,1,p[1]);box(side<0?b:b+e-1,y+l,1,n,p[1]);
+    }
+    if(T.id===1){masonry(a,y,w,h,R.basalt,x);if(w>9)for(let j=16;j<h-10;j+=38+floor(h2(j,x,5)*30))lit(170,()=>gem(a+w/2+(h2(j,x,6)-.5)*4,y+j,7+floor(h2(j,x,7)*4),h2(j,x,8)<.5?R.violet:R.ice))}
+    if(T.id===2)for(let j=0;j<h;j+=26){const n=min(25,h-j);box(a,y+j,w,n,R.blue[1]);for(let b=0;b*8+7<n;b++)for(let c=0;c*7+5<w;c++){const u=a+1+c*7,m=min(6,a+w-1-u);box(u,y+j+1+b*8,m,7,R.blue[2]);box(u,y+j+1+b*8,m,1,R.blue[4])}}
+    // The beam that carries the rim, towards the room.
+    const v=side<0?x-1:x;box(side<0?v-1:v,y,3,h,f[0]);box(v,y,2,h,f[4]);box(v,y,1,h,f[5]);
+  }
+  // Outer walls stand on the stone base without a gap: a corner post, the wall and small windows.
+  function footing(a,b,y,low){
+    masonry(a,y,b-a,low-y,T.stone,round(a)+3);for(let j=0;j<4;j++)box(a,y+j,b-a,1,'#150c24'+['90','68','40','20'][j]);
+  }
+  function vents(a,b,y){
+    const n=max(1,floor((b-a)/64)),c=T.id===0?R.amber:T.id===1?R.violet:R.ice;
+    for(let i=0;i<n;i++){
+      const x=round(a+(i+.5)*(b-a)/n);
+      box(x-6,y+4,13,11,T.stone[0]);cut(x-6,y+3,13,3,T.stone[4]);
+      lit(200,()=>{cut(x-4,y+6,9,8,c[3]);box(x-3,y+6,7,3,c[5]);box(x-3,y+9,7,2,c[4])});
+      box(x,y+6,1,8,T.frame[1]);box(x-4,y+10,9,1,T.frame[1]);box(x-6,y+14,13,2,T.stone[5]);
+    }
   }
   function wall(x,y,w,h,style){
     const p=T.wall;box(x,y,w,h,p[0]);
@@ -4350,12 +4722,14 @@ globalThis.HubWorld=(()=>{
     lit(210,()=>{oval(768,306,12,10,T.trim[1]);oval(768,306,10,8,T.cloth[0][2]);art(763,301,emblems[id===0?'leaf':id===1?'moon':'gear'],[T.cloth[0][0],T.trim[2],T.trim[3],T.trim[4],T.trim[5],paper])});
     // Side frames, doors to both wings and the front sill.
     for(const x of [432,1094])for(const [y,h] of [[406,112],[612,160]]){box(x-1,y,12,h,T.frame[0]);box(x,y,10,h,T.frame[2]);box(x+1,y,3,h,T.frame[4]);for(let j=8;j<h;j+=30){box(x,y+j,10,3,T.trim[2]);box(x,y+j,10,1,T.trim[4])}}
+    for(const [y,h] of [[297,221],[618,156]]){rim(432,y,h,6,-1);rim(1104,y,h,6,1)}
     passage(395,431,1);passage(1104,1140,0);
     stage(640,424,256,118,18,9);
     // Nine seals for finished reports. They stay dark until the light layer wakes them.
     for(const [x,y] of anchors.command.seals){oval(x,y,4,3,T.frame[0]);oval(x,y,3,2,T.trim[1]);box(x-1,y,3,1,T.trim[2])}
     put('carpet',768,484,id);
-    front(432,672,772,[715,821]);
+    front(426,684,772,[715,821]);
+    for(const x of [433,1103])column(x,708,68,6);
     for(const s of [-1,1]){put('curtain',768-s*104,314,id,78,s);hang('pennant',768-s*164,334,40);hang('lantern',768-s*84,313,17)}
     for(const [x,v] of [[518,id?id+2:0],[1018,id?id+2:1]])put('valance',x,316,v,150);
     furnishHall();scene([['lampion',656,756,id],['lampion',908,740,id]]);
@@ -4368,8 +4742,8 @@ globalThis.HubWorld=(()=>{
     beam(x0-22,518,x1-x0+44,11);beam(x0-22,608,x1-x0+44,10);
     for(const x of [x0-14,x1+14]){column(x,492,40,6);P.lantern(x+(x<m?12:-12),528-24,T.id===2?3:0)}
   }
-  function front(x,w,y,gap){
-    for(const [a,b] of [[x,gap[0]-8],[gap[1]+8,x+w]]){beam(a,y-9,b-a,11);}
+  function front(x,w,y,gap,low=y+10){
+    for(const [a,b] of [[x,gap[0]-8],[gap[1]+8,x+w]]){footing(a,b,y+2,low);beam(a,y-9,b-a,11)}
     for(const a of [gap[0]-14,gap[1]+14])column(a,y-52,60,7);
   }
   function furnishHall(){
@@ -4411,7 +4785,12 @@ globalThis.HubWorld=(()=>{
       for(const [y,h] of door?[[389,130],[612,152]]:[[389,375]]){box(a-1,y,12,h,T.frame[0]);box(a,y,10,h,T.frame[2]);box(a+1,y,3,h,T.frame[4]);for(let j=9;j<h;j+=34){box(a,y+j,10,3,T.trim[2]);box(a,y+j,10,1,T.trim[4])}}
       column(a+5,311,86,6);
     }
-    const g=side?1362:174;front(x,368,766,[g-34,g+34]);
+    // A thick wall on the open side, a thin one along the alley, where the passage opens it.
+    const g=side?1362:174,[l,r]=side?[6,14]:[14,6];
+    for(const [y,h] of side?[[284,234],[618,150]]:[[292,476]])rim(x,y,h,l,-1);
+    for(const [y,h] of side?[[284,484]]:[[292,226],[618,150]])rim(x+368,y,h,r,1);
+    front(x-l,368+l+r,766,[g-34,g+34]);
+    column(side?x+1:x-4,702,68,side?6:8);column(side?x+372:x+367,702,68,side?8:6);
     furnishWing(side,x,c);
   }
   function furnishWing(side,x,c){
@@ -4443,25 +4822,25 @@ globalThis.HubWorld=(()=>{
     const maze=[
       ['bookrow',x+101,458,id,62,2],['bookend',x+143,458,id,30,0],['bookend',x+217,458,id,30,0],['bookrow',x+259,458,id,62,4],
       ['bookend',x+79,628,id,44,1],['bookrow',x+116,628,id,48,1],['bookend',x+243,628,id,24,1],['bookrow',x+280,628,id,54,0],
-      ['bookrow',x+104,716,id,72,3],['bookend',x+152,716,id,26,0],['bookend',x+241,716,id,26,0],['bookrow',x+279,716,id,56,1],['bookrow',x+283,756,id,50,2],
+      ['bookrow',x+104,716,id,72,3],['bookend',x+152,716,id,26,0],['bookend',x+241,716,id,26,0],['bookrow',x+279,716,id,56,2],
       ['piles',x+36,650,id,2]
     ];
     const archive=[[
-      ['tallcase',x+37,506,0,1],['tallcase',x+331,474,0,-1],['tallcase',x+331,584,0,-1],['cushion',x+178,582,1]
+      ['tallcase',x+41,506,0,1],['tallcase',x+327,474,0,-1],['tallcase',x+327,584,0,-1],['cushion',x+178,582,1]
     ],[
-      ['tallcase',x+37,506,1,1],['tallcase',x+331,474,1,-1],['tallcase',x+331,584,1,-1],['cushion',x+178,582,3]
+      ['tallcase',x+41,506,1,1],['tallcase',x+327,474,1,-1],['tallcase',x+327,584,1,-1],['cushion',x+178,582,3]
     ],[
-      ['tallcase',x+37,506,2,1],['tallcase',x+331,474,2,-1],['tallcase',x+331,584,2,-1],['cushion',x+178,582,2]
+      ['tallcase',x+41,506,2,1],['tallcase',x+327,474,2,-1],['tallcase',x+327,584,2,-1],['cushion',x+178,582,2]
     ]][id];
     const reading=[[
-      ['site',x+93,664,18,50,23],['site',x+259,664,3,50,23],['readdesk',c+1,670,0,88],['tallcase',x+36,756,0,1,46,88],['pot',x+344,628,3],['easel',x+338,686,0],
-      ['readdesk',x+112,754,0,84],['tallcase',x+331,756,0,-1,46,76]
+      ['site',x+93,664,18,50,23],['site',x+259,664,3,50,23],['readdesk',c+1,670,0,88],['tallcase',x+41,756,0,1,46,88],['pot',x+344,628,3],['easel',x+338,686,0],
+      ['readdesk',x+114,754,0,84],['pot',x+290,757,5],['tallcase',x+327,756,0,-1,46,76]
     ],[
-      ['site',x+93,664,19,50,23],['site',x+259,664,4,50,23],['readdesk',c+1,670,1,88],['tallcase',x+36,756,1,1,46,88],['pot',x+344,628,9],['easel',x+338,686,1],
-      ['readdesk',x+112,754,1,84],['tallcase',x+331,756,1,-1,46,76]
+      ['site',x+93,664,19,50,23],['site',x+259,664,4,50,23],['readdesk',c+1,670,1,88],['tallcase',x+41,756,1,1,46,88],['pot',x+344,628,9],['easel',x+338,686,1],
+      ['readdesk',x+114,754,1,84],['crystal',x+290,757,1,24],['tallcase',x+327,756,1,-1,46,76]
     ],[
-      ['site',x+93,664,20,50,23],['site',x+259,664,5,50,23],['readdesk',c+1,670,2,88],['tallcase',x+36,756,2,1,46,88],['pot',x+344,628,10],['easel',x+338,686,2],
-      ['readdesk',x+112,754,2,84],['tallcase',x+331,756,2,-1,46,76]
+      ['site',x+93,664,20,50,23],['site',x+259,664,5,50,23],['readdesk',c+1,670,2,88],['tallcase',x+41,756,2,1,46,88],['pot',x+344,628,10],['easel',x+338,686,2],
+      ['readdesk',x+114,754,2,84],['pot',x+290,757,8],['tallcase',x+327,756,2,-1,46,76]
     ]][id];
     if(side)apart([168,0,116][id],()=>scene([['starfloor',1325,520,id],['stacks',c,390,id],...archive,...reading,...maze]));
     else scene([['forge',c,387,id],...forge,['range',210,624,id],['worktop',209,692,id],['barstool',121,716,id],['barstool',296,716,id],...kitchen]);
@@ -4508,6 +4887,8 @@ globalThis.HubWorld=(()=>{
   function garden(){
     const id=T.id;
     plinth(27,776,368,[136,212]);plinth(1141,776,368,[1324,1400]);plinth(432,782,672,[718,818]);
+    for(const [a,b,y] of [[13,27,776],[395,401,776],[1135,1141,776],[1509,1523,776],[426,432,782],[1104,1110,782]]){cast(a,y+18,b-a,10);masonry(a,y,b-a,18,T.stone,a);box(a,y,b-a,1,T.stone[5]);box(a,y+17,b-a,2,T.stone[0])}
+    for(const [a,b,y] of [[13,136,776],[212,401,776],[1135,1324,776],[1400,1523,776],[426,718,782],[818,1110,782]])vents(a,b,y);
     for(const [x,s] of [[540,-1],[996,1]]){trail([[768+s*42,876],[768+(x-768)*.5,884],[x,916]],26);oval(x,920,62,26,T.path[0]);for(let k=0;k<4;k++)for(let i=0;i<26-k*6;i++){const a=i*2*PI/(26-k*6)+k*.2,b=56-k*15;ball(x+cos(a)*b,920+sin(a)*b*.42,7,4,T.path,-.4)}}
     trail([[214,890],[250,900],[330,930],[332,966]],22);trail([[1322,890],[1290,900],[1240,930],[1180,966]],22);
     if(id===0)for(const [x,y] of [[60,900],[660,900],[880,900],[1480,900],[768,820],[540,960],[996,960]])litter(x,y,86,32,70,T.leaf.slice(0,3));
@@ -4556,15 +4937,15 @@ globalThis.HubWorld=(()=>{
   const NORTH=400,SOUTH=400,SPARE=64,LAP=48,HALF=W/2,TILE=512,OPEN=640;
   const rise=(x,list)=>max(...list.map(([a,h,w])=>h*max(0,1-abs(x-a)/w)**1.18));
   const strips={ // x, y, width, height, how far it follows the view (above 0 distant, below 0 near), stride
-    vault:[0,-NORTH-TILE,W,TILE,.26,W],far:[0,-NORTH,W,NORTH+100,.17,W],near:[-HALF,-190,2*W,290,.08,2*W],roof:[0,-NORTH,W,232,.08,W],brow:[0,-96,2*W,100,0,2*W],
+    vault:[0,-NORTH-TILE,W,TILE,.26,W],far:[0,-NORTH,W,NORTH+100,.17,W],near:[-HALF,-280,2*W,380,.08,2*W],aloft:[180,-340,216,230,.08,2*W],roof:[0,-NORTH,W,232,.08,W],brow:[0,-96,2*W,100,0,2*W],
     low:[0,H-72,W,SOUTH+72,0,0],aside:[W-LAP,0,W+2*LAP,H+SOUTH,0,W],reef:[-HALF,H+92,2*W,SOUTH-52,-.1,2*W],deep:[0,H+SOUTH-60,W,OPEN,0,W]
   };
   const layers=['sky',...Object.keys(strips)];
   // The strips a window can ever show. One that is wider than the whole land needs the woods beside
   // the map, one that is higher needs more sky and more lake, and only the cave has a ceiling.
   function need(v){
-    const wide=v.w/v.h>W/(H+NORTH+SOUTH)-.004,cave=kept?.T.id===1;
-    return ['sky','far','near',...(cave?['roof','brow']:[]),'low','reef','deep',...(wide?['aside']:['vault'])];
+    const wide=v.w/v.h>W/(H+NORTH+SOUTH)-.004,id=kept?.T.id;
+    return ['sky','far','near',...(id===1?['roof','brow']:id===0?['aloft']:[]),'low','reef','deep',...(wide?['aside']:['vault'])];
   }
   // Air between the viewer and the mountains, by the hour.
   const distance=[
@@ -4582,19 +4963,24 @@ globalThis.HubWorld=(()=>{
   const kin=['smoke','perch','sway','falls','water','sites'];
   const hands=()=>[px,em,E,seed,PW,PH,OX,OY,T,lamps,ambient,lights,pads,thin,loop,...kin.map(k=>anchors[k])];
   function take(v){let more;[px,em,E,seed,PW,PH,OX,OY,T,lamps,ambient,lights,pads,thin,loop,...more]=v;kin.forEach((k,i)=>anchors[k]=more[i])}
-  function* strip(name,owner){
-    const [x,y,w,h,,step]=strips[name],job=({vault:crust,far:massif,near:foothills,roof:icicles,brow:ledge,low:lakeside,aside:outland,reef:islands,deep:openLake})[name]();
-    let mine=[new Uint32Array(w*h),new Uint8Array(w*h),0,977,w,h,x,y,owner.T,[],[],[],[],true,step===w,...kin.map(k=>k==='sites'?{}:[])];
+  function* easel([x,y,w,h],wraps,job,owner){
+    let mine=[new Uint32Array(w*h),new Uint8Array(w*h),0,977,w,h,x,y,owner.T,[],[],[],[],true,wraps,...kin.map(k=>k==='sites'?{}:[])];
     for(let done=false;!done;){
       const old=hands();take(mine);
       try{done=job.next().done;mine=hands()}finally{take(old)}
       if(!done)yield;
     }
     const [out,mark]=mine;for(let i=0;i<out.length;i++)if(out[i])out[i]=(out[i]&0xffffff|(mark[i]||1)<<24)>>>0;
-    // Light from the windows of the settlement reaches over the border.
-    if(name==='aside')for(const [a,b,r,...more] of owner.lamps){if(a+r>W)mine[9].push([a,b,r,...more]);if(a-r<0)mine[9].push([a+2*W,b,r,...more])}
     const own={lamps:mine[11]};kin.forEach((k,i)=>own[k]=mine[15+i]);
-    (owner.strips??={})[name]={px:out,x,y,w,h,lamps:mine[9],ambient:mine[10],T:owner.T,air:distance[owner.T.id],own};
+    return {px:out,x,y,w,h,lamps:mine[9],ambient:mine[10],T:owner.T,air:distance[owner.T.id],own};
+  }
+  function* strip(name,owner){
+    if(name==='aloft')return yield* aloft(owner);
+    const [,,w,,,step]=strips[name],job=({vault:crust,far:massif,near:foothills,roof:icicles,brow:ledge,low:lakeside,aside:outland,reef:islands,deep:openLake})[name]();
+    const S=yield* easel(strips[name],step===w,job,owner);
+    // Light from the windows of the settlement reaches over the border.
+    if(name==='aside')for(const [a,b,r,...more] of owner.lamps){if(a+r>W)S.lamps.push([a,b,r,...more]);if(a-r<0)S.lamps.push([a+2*W,b,r,...more])}
+    (owner.strips??={})[name]=S;
   }
   function* place(rows,n=4){let i=0;for(const r of rows.slice().sort((a,b)=>depth(a)-depth(b))){put(...r);if(++i%n===0)yield}}
   // A mountain is a height for every column and a crest that wanders down from each summit:
@@ -4685,6 +5071,147 @@ globalThis.HubWorld=(()=>{
     [[-20,120,170],[330,95,150],[760,70,190],[1190,105,160],[1560,130,170],[1850,90,190],[2160,120,200],[-300,110,190],[-600,90,200]],
     [[-10,120,220],[206,150,250],[600,84,200],[860,96,210],[1380,150,270],[1700,104,210],[1930,164,240],[2240,110,210],[-300,150,240],[-580,104,220]]
   ];
+  // The city on the western peak grows out of the rock like a tree of pale stone: galleries, strands
+  // that wind round the tower and a road that climbs against them. High up the tower breaks off, and
+  // what stood above still hangs there: a crown with a ring of light, terraces and splinters.
+  // No dice are used here, only hashes, so the rest of the hills stays as it was. What hangs in the
+  // air is not painted with the hills: it comes as a list of pieces for a sheet of its own.
+  function citadel(cx,land){
+    const s=['#4b3d5c','#7d6883','#ab97a0','#d3c0b2','#ecdcc2','#fff5da'],rock=['#33263f','#4b3850','#6b4f63','#8d6b78','#b38c8c','#d2a99c'],deep='#3a2c4c',G=land(cx)+34;
+    const px1=(x,y,h,c)=>box(round(x),round(y),1,h,c),of=(l,p=s)=>p[clamp(round(l),0,5)];
+    // Light comes from the left. The bands of a round wall bend, because all of it stands above the eye.
+    const light=u=>4.3-(u<-.4?1.8*(-.4-u):2.2*(u+.4)),sag=(r,u)=>round(r*.17*(1-sqrt(max(0,1-u*u))));
+    const drum=(x,y,r,h,dim=0)=>{for(let i=-r;i<=r;i++){const u=i/(r+.4),a=sag(r,u);for(let j=0;j<h;j++)px1(x+i,y-h+a+j,1,of(light(u)-dim-(j%6===5?.8:0)-(h2((i+x)>>2,floor(j/6)+round(y),5)>.84?.7:0)))}};
+    const ledge=(x,y,r)=>{for(let i=-r;i<=r;i++){const u=i/(r+.4),a=sag(r,u),l=light(u);px1(x+i,y+a,1,of(l+1));px1(x+i,y+a+1,2,of(l));px1(x+i,y+a+3,1,s[0])}};
+    const arcade=(x,y,r,h,w,n,hot=0,seed=0)=>{for(let k=0;k<n;k++){
+      const q=(-.5+(k+.5)/n)*PI*.94,b=w/2*cos(q),a=x+r*sin(q),v=y+sag(r,sin(q));if(b<.7)continue;
+      for(let d=-round(b);d<=round(b);d++){const n=h-round((1-sqrt(max(0,1-(d/(b+.6))**2)))*b);px1(a+d,v-n,n,deep)}
+      px1(a+round(b)+1,v-h+2,h-2,of(light(sin(q))+1));
+      if(h2(k,seed,9)<hot)lit(255,()=>{const e=max(0,round(b)-1);box(round(a)-e,round(v-h+3),2*e+1,h-3,R.amber[4]);box(round(a)-e,round(v-h+3),1,h-3,R.amber[5])});
+    }};
+    const spire=(x,y,b,h,cone,lean=0)=>{
+      const at=j=>x+round(lean*(j/h)**1.6);
+      for(let j=0;j<h;j++)for(let i=-b;i<=b;i++)px1(at(j)+i,y-j,1,of(light(i/(b+.4))-(j%7===6?.8:0)));
+      for(let j=16;j<h-14;j+=19){const a=at(j);box(a-1,y-j-6,3,6,deep);if(h2(j,x,3)<.6)lit(255,()=>box(a-1,y-j-5,2,4,R.amber[4]))}
+      const a=at(h);ledge(a,y-h,b+2);for(let i=-b;i<=b;i+=3)box(a+i,y-h-7,1,7,of(light(i/b)));box(a-b,y-h-7,2*b+1,5,deep);for(let i=-b;i<=b;i+=3)box(a+i,y-h-7,1,7,of(light(i/b)+.4));
+      ledge(a,y-h-9,b+1);
+      for(let j=0;j<cone;j++){const n=(b+.6)*(1-j/cone)**1.35;for(let i=-round(n);i<=round(n);i++)px1(a+i,y-h-10-j,1,of(light(i/(n+.6))-(j%8===7?.7:0)))}
+      lit(220,()=>box(a,y-h-13-cone,1,5,R.gold[4]));
+    };
+    const rib=(x0,y0,x1,y1,h)=>{for(let i=0,n=abs(x1-x0);i<=n;i++){const u=i/n,y=y0+(y1-y0)*u-h*4*u*(1-u),x=x0+(x1-x0)*u;px1(x,y,1,s[4]);px1(x,y+1,2,s[2]);px1(x,y+3,1,s[0])}};
+    // Land that hangs in the air: a lawn on top, a root of rock below.
+    const islet=(x,y,a,b)=>{for(let i=-a;i<=a;i++){const u=i/(a+.5),n=round(b*(1-u*u)**.9*(.62+.6*noise(x+i,y,5,41)))+2;for(let j=0;j<n;j++)px1(x+i,y+j,1,j<2?R.olive[u<.2?4:3]:of(3.4-u*1.5-j/n*1.7+(noise(x+i,y+j*.5,5,42)-.5)*2,rock))}};
+    const chip=(x,y,n,c=0)=>{box(x-n,y-n,2*n,2*n-1,s[1]);box(x-n,y-n,2*n-1,1,s[5-c]);box(x-n,y-n+1,n,2*n-3,s[3-c])};
+
+    const top=118,y0=G-26,R0=q=>31-14*q**.8,mid=q=>cx+round(6*sin(q*PI*1.2)),turn=q=>1.3-2*PI*2.6*q;
+    const wind=(k,q)=>k*2*PI/3+.5+q*2*PI*.8;
+    const strand=(x,y,w,l)=>{w=max(0,round(w));for(let i=-w;i<=w;i++)px1(x+i,y,1,of(l+1.1-(i+w)/(2*w+1)*2.2));px1(x+w+1,y,1,s[0])};
+    const y1=y0-top,c1=mid(1),branch=front=>{for(let k=0;k<3;k++){const a0=wind(k,1);for(let i=0;i<=74;i++){const u=i/74,a=a0+u*1.15,r=18+17*sin(u*PI*.72);if(cos(a)>0!==front)continue;strand(c1+r*sin(a),y1+6-u*70,2.6*(1-u)**.8,light(sin(a))-(front?0:1.2))}}};
+    const K=y1-13,oy=K-66,woven=(x,y,q)=>q>=[.15,.65,.9,.4][(round(x)&1)+(round(y)&1)*2];
+    const lamps=()=>{lamp(cx,G-10,110,.7,amberGlow);lamp(cx-10,G-84,95,.6,amberGlow);lamp(c1,oy,90,.75,amberGlow);lamp(cx-84,G-104,40,.5,amberGlow)};
+    function* ground(){
+      // The spur of rock: steep under the walls, wide where it meets the slope.
+      const edge=i=>{const e=abs(i);return e<48?G+round(noise(cx+i,2,7,8)*3):min(land(cx+i)+1,G+3+round(((e-48)/20)**1.5*30))};
+      const shelf=i=>edge(i)+(abs(i)<48?0:1);
+      for(let i=-92;i<=92;i++){
+        const e=abs(i),up=edge(i),rib=h2(floor((cx+i+noise(i,1,11,9)*5)/6),2,23),low=G+26+round(86*(1-(e/93)**1.7)+rib*26-noise(i,3,30,9)*22);
+        for(let y=up;y<low;y++){
+          const n=noise(cx+i+y*.12,y*.22,8,19)*2.1+noise(cx+i,y*.5,3,20)*.8,f=(y-up)/(low-up);
+          px1(cx+i,y,1,y<up+3?R.olive[n>1.5?4:3]:of(n+.8+(i<-14?.7:i>20?-.7:0)+(rib-.5)*.9-(low-y<3?1.2:f>.7?.4:0),rock));
+        }
+      }
+      yield;
+      // A stair climbs the face of the rock to the gate.
+      const terrace=(x,y,w,n)=>{box(x-w-1,y-1,2*w+3,12,s[0]);for(let i=-w;i<=w;i++)px1(x+i,y+2,9,of(light(i/w)-.5));box(x-w-1,y-1,2*w+3,2,s[5]);for(let k=0;k<n;k++){const a=round(x-w+(k+.5)*2*w/n);box(a-2,y+5,4,6,deep);box(a-1,y+4,2,1,deep);if(k%2===0)lit(255,()=>box(a-1,y+6,2,5,R.amber[4]))}};
+      terrace(cx-24,G+45,13,3);terrace(cx+27,G+72,11,3);
+      for(let k=0,x=cx+22,y=G+74;y>G+4;k++){const d=y>G+46?-1:1;x+=d*1.5;y-=d<0?.95:1.35;const c=k%2?s[5]:s[3];box(round(x)-2,round(y),5,1,c);box(round(x)-2,round(y)+1,5,2,s[1])}
+
+      // Behind the tower stand the furthest spires and the back of the winding road.
+      spire(cx-24,G,5,112,30,-3);spire(cx+27,G,5,96,26,4);yield;
+      const road=front=>{for(let q=0,arc=0;q<.9;q+=.0016){
+        const r=R0(q)+7-2*q,a=turn(q),u=sin(a),z=cos(a);arc+=r*2*PI*2.6*.0016;if(z>0!==front)continue;
+        const x=mid(q)+r*u,y=y0-q*top+(front?sag(r,u):-sag(r,u)),l=front?light(u):1.4-u*.6;
+        px1(x,y-3,1,of(l+1));px1(x,y-2,3,of(l));px1(x,y+1,1,of(l-1.6));
+        if(!front)continue;const w=arc%8;if(w<2)px1(x,y+2,8,of(l-.6));else px1(x,y+2,w<3||w>7?4:2,of(l-1));
+      }};
+      road(false);
+      // The tower itself, with a broken rim, and three strands that wind round it.
+      for(let j=0;j<=top;j++){
+        const q=j/top,r=R0(q),c=mid(q);
+        for(let i=-round(r);i<=r;i++){if(j>top-1-noise(i,7,5,33)*17)continue;const u=i/(r+.4);px1(c+i,y0-j+sag(r,u),1,of(light(u)-1.1-(j%7===6?.7:0)-(h2((i+40)>>2,floor(j/7),6)>.86?.6:0)))}
+      }
+      for(let k=0;k<3;k++)for(let j=9;j<top-14;j+=17){const q=j/top,a=wind(k,q)+PI/3,z=cos(a);if(z<.35)continue;const r=R0(q),x=mid(q)+r*sin(a),y=y0-j+sag(r,sin(a)),b=round(2.4*z);
+        box(round(x)-b,y-9,2*b+1,10,deep);box(round(x)-b+1,y-10,2*b-1,1,deep);if(h2(j,k,12)<.7)lit(255,()=>box(round(x)-b+1,y-7,max(1,2*b-1),7,R.amber[4]))}
+      for(let k=0;k<3;k++)for(let j=0;j<=top;j++){const q=j/top,a=wind(k,q),z=cos(a);if(z<-.1)continue;const r=R0(q)+1;strand(mid(q)+r*sin(a),y0-j+sag(r,sin(a)),1+2.4*max(0,z),light(sin(a)))}
+      road(true);yield;
+
+      // The lower city: two galleries round the foot of the tower, a gate, near spires and flying ribs.
+      drum(cx,G+9,47,20);arcade(cx,G+8,47,13,8,13,.35,1);ledge(cx,G-13,49);
+      drum(cx,G-13,38,15);arcade(cx,G-14,38,10,6,13,.5,2);ledge(cx,G-29,40);
+      for(let i=-7;i<=7;i++)px1(cx+i,G-16+round(abs(i)**1.5*.5),27-round(abs(i)**1.5*.5),abs(i)>5?s[4]:deep);
+      lit(255,()=>{for(let i=-4;i<=4;i++)px1(cx+i,G-10+round(i*i*.3),19-round(i*i*.3),R.amber[abs(i)<2?5:4])});
+      rib(cx-52,G-58,cx-28,G-74,-5);rib(cx+53,G-44,cx+29,G-62,-5);
+      for(const [i,b,h,cone,lean] of [[-66,4,48,16,1],[66,4,38,14,-1],[-52,6,60,22,2],[53,6,60,22,-2]]){
+        const y=shelf(i+(i<0?-b-2:b+2))+2;for(let j=-b-2;j<=b+2;j++)px1(cx+i+j,min(y,shelf(i)-2),max(2,y+3-min(y,shelf(i)-2)),of(light(j/(b+2))-1));
+        spire(cx+i,y,b,h+y-G-9,cone,lean);box(cx+i-b-2,y,2*b+5,2,s[2]);box(cx+i-b-2,y+2,2*b+5,1,s[0]);
+      }
+      for(const [a,b,n,p] of [[-60,0,5,R.crimson],[-43,9,4,R.amber],[43,9,4,R.orange],[60,0,5,R.crimson],[-76,0,5,R.orange],[76,0,5,R.amber],[-83,0,5,R.crimson],[84,0,5,R.orange],[-28,9,3,R.olive],[29,9,3,R.olive]])clump(cx+a,b?G+b:shelf(a)-1,n,n*.6,p);
+      // Woods hide the seam between the rock and the slope.
+      for(let i=-84;i<=84;i+=5){
+        const x=cx+i+floor(h2(i,1,61)*4),y=G+36+round(86*(1-(abs(i)/93)**1.7)+h2(i,2,61)*16),p=[R.orange,R.crimson,R.pine,R.amber,R.pine][floor(h2(i,3,61)*5)];
+        if(p===R.pine)for(let j=0;j<9;j++)box(x-(8-j)*.45,y-8-j,(8-j)*.9+1,1,p[j%3?1:2]);else{oval(x,y-5,4,4,p[1]);oval(x-1,y-6,3,2,p[2]);box(x-2,y-8,2,1,p[3])}
+      }
+      yield;
+
+      // Free ends of the strands reach up around the gap like branches.
+      branch(false);
+      // Light rises out of the broken tower and holds the crown.
+      lit(255,()=>{for(let y=K-9;y<y1+12;y++)for(let i=-7;i<=7;i++){const n=2+sin(y*.7)*.8,q=1.15-abs(i)/7-(y1+12-y<6?.4:0);if(abs(i)<=n)px1(c1+i,y,1,abs(i)<1?'#fffbe6':R.amber[5]);else if(woven(c1+i,y,q))px1(c1+i,y,1,R.amber[4])}});
+      lamps();glow(cx,G-2,26,'lantern');glow(c1,oy,34,'lantern');glow(c1,y1,22,'lantern');yield;
+    }
+    const span=(x,y,n)=>{for(let i=-n;i<=n;i++){const h=round(5*(1-sqrt(max(0,1-(i/(n+1))**2))));px1(x+i,y,1,s[5]);px1(x+i,y+1,2+h,s[i<0?3:2]);px1(x+i,y+3+h,1,s[0])}};
+    const crown=()=>{
+      for(let j=0;j<19;j++){const n=15*(j/18)**.62;for(let i=-round(n);i<=n;i++){if(noise(i,j,4,51)<.2&&j<12)continue;px1(c1+i,K-j,1,of(light(i/(n+.5))-.7-(j%5===0?.7:0)))}}
+      ledge(c1,K-21,19);drum(c1,K-20,14,15);arcade(c1,K-21,14,10,5,6,1,4);ledge(c1,K-37,17);drum(c1,K-36,9,13);arcade(c1,K-38,9,8,4,4,1,5);ledge(c1,K-51,12);
+      lit(255,()=>{for(let j=-11;j<=11;j++)for(let i=-11;i<=11;i++){const d=hypot(i,j);if(d<4.5)px1(c1+i,oy+j,1,d<2.6?'#fffbe6':R.amber[5]);else if(d<11&&woven(c1+i,oy+j,1.25-d/11))px1(c1+i,oy+j,1,R.amber[d<8?5:4])}});
+      for(let j=-15;j<=15;j++)for(let i=-15;i<=15;i++){const d=hypot(i,j);if(d<10.2||d>14.6)continue;px1(c1+i,oy+j,1,d>13.7&&(i>4||j>6)?s[0]:of(light((i*.8+j*.5)/14)+(d<11.2?.8:0)))}
+      for(const e of [-1,1])for(let i=0;i<26;i++){const u=i/26;strand(c1+e*(13+5*sin(u*PI)),oy-2-i,1.6*(1-u),light(e*.4))}
+      for(let i=0;i<20;i++)strand(c1,oy-14-i,2*(1-i/20),3.6);lit(255,()=>box(c1,oy-40,1,8,R.gold[5]));
+    };
+    const rotunda=()=>{
+      const x=cx-84,y=G-96;islet(x+2,y,17,20);
+      drum(x,y,9,3);for(const i of [-8,-4,0,4,8])box(x+i,y-14,2,12,of(light(i/9)));ledge(x,y-17,10);
+      for(let j=0;j<8;j++){const n=round(9*sqrt(1-(j/8)**2));for(let i=-n;i<=n;i++)px1(x+i,y-18-j,1,of(light(i/(n+.5))))}
+      lit(250,()=>{box(x-1,y-10,3,7,R.amber[4]);box(x,y-30,1,5,R.gold[4])});
+      clump(x+13,y-5,5,4,R.amber);clump(x+14,y-8,3,2.4,R.orange);span(cx-60,G-92,8);
+    };
+    const outpost=()=>{islet(cx+84,G-124,15,19);spire(cx+86,G-124,4,24,13);clump(cx+76,G-128,4,3,R.crimson);span(cx+63,G-119,8)};
+    const arch=()=>{islet(cx+66,G-172,9,12);for(let i=-6;i<=6;i++){const h=round(9*sqrt(max(0,1-(i/6.4)**2)));px1(cx+66+i,G-173-h,abs(i)>4?h:3,of(light(i/7)))}};
+    // Every piece with its frame [x, y, width, height], and how it moves: how far up and down, seconds
+    // for one swing, where in the swing it starts, how far aside and the seconds for that.
+    const air=[
+      [[cx-103,G-129,54,60],[3,11,0,1,19],rotunda],[[cx-53,G-92,14,12],[2,11,-.9,0,9],()=>span(cx-46,G-88,5)],
+      [[cx+53,G-179,50,84],[3,13,2.1,1,23],outpost],[[cx+40,G-114,16,16],[2,13,1.2,0,9],()=>span(cx+48,G-112,6)],[[cx+30,G-107,13,15],[1,13,.4,0,9],()=>span(cx+36,G-105,4)],
+      [[cx+55,G-185,23,32],[4,9,4,1,16],arch],[[cx-70,G-204,21,56],[4,10,5.2,1,17],()=>{islet(cx-60,G-166,8,10);spire(cx-60,G-166,2,12,9)}],
+      [[c1-22,oy-42,46,115],[2,14,1,0,9],crown],[[c1-18,y1-66,48,74],[0,9,0,0,9],()=>branch(true)]
+    ];
+    // Splinters in the gap go round the light, the others only drift.
+    [[-13,3,2,0],[12,-1,2,1],[-19,-9,1,0],[18,-12,1,0],[8,6,1,1],[-7,-4,1,0],[23,1,1,1],[-25,2,1,1]].forEach(([a,b,n,c],i)=>air.push([[c1+a-n-1,y1+b-n-1,2*n+2,2*n+1],[2,16+i%3*4,i*1.7,3+i%2,16+i%3*4],()=>chip(c1+a,y1+b,n,c)]));
+    [[-98,-84,1],[-72,-70,2],[-92,-68,1],[98,-98,1],[74,-96,2],[90,-92,1],[56,-158,1],[-50,-150,1],[-70,-152,1],[76,-156,1],[44,-190,1],[-38,-196,1]].forEach(([a,b,n],i)=>air.push([[cx+a-n-1,G+b-n-1,2*n+2,2*n+1],[2+i%3,7+i%4*1.5,i*2.3,1+i%2,12+i%5],()=>chip(cx+a,G+b,n,1)]));
+    // The thread of water hangs from the first piece, and sparks rise with the light in the gap.
+    return {ground,air,lamps,thread:[cx-91,G-90,G-38],gap:[c1,y1+6,oy]};
+  }
+  // Each piece is painted and lit by itself, then all are laid out on one sheet, row by row.
+  function* aloft(owner){
+    const [,,w,h]=strips.aloft,{air,lamps,thread,gap}=citadel(292,x=>round(100-rise(x,hillsOf[0]))),pieces=[],own=[];let u=0,v=0,row=0;
+    for(const [[x,y,a,b],move,draw] of air){
+      // Light is worked out in cells of four pixels, so a frame is a whole number of them, two at least.
+      const S=yield* easel([x,y,max(8,a+3&~3),max(8,b+3&~3)],false,(function*(){lamps();draw()})(),owner);
+      if(u+S.w>w){u=0;v+=row;row=0}
+      pieces.push({...S,u,v});own.push([u,v,S.w,S.h,S.x,S.y,...move]);u+=S.w;row=max(row,S.h);yield;
+    }
+    (owner.strips??={}).aloft={pieces,own:{aloft:own,thread,gap,lamps:[],height:v+row}};
+  }
   function* foothills(){
     E=FAR;const id=T.id,around=list=>list.flatMap(([a,h,w])=>[[a-PW,h,w],[a,h,w],[a+PW,h,w]]);
     if(id===1){
@@ -4713,7 +5240,7 @@ globalThis.HubWorld=(()=>{
       for(const [k,x,v] of [['mast',300,1],['mast',1262,0],['turbine',40,1],['turbine',372,.8],['turbine',1150,.8],['turbine',1520,1],['mast',1830,1],['turbine',2120,.8],['turbine',2200,1],['dish',-396,0],['turbine',-560,1],['turbine',-480,.7]])put(k,x,land(x)+10,v);
       return;
     }
-    // An old castle keeps watch on its crag, hamlets sleep below, and further on stand
+    // A tower city hangs over the western peak, hamlets sleep below, and further on stand
     // an abbey in the east and the arches of a broken aqueduct in the west.
     E=0;const q=R.slate,roof=R.crimson;
     const keep=(x,y,b,n,cone)=>{
@@ -4726,14 +5253,11 @@ globalThis.HubWorld=(()=>{
     };
     const rock=['#33263f','#4b3850','#6b4f63','#8d6b78','#b38c8c'],crag=(c,half,top)=>{
       for(let i=-half;i<=half;i+=2){
-        const e=abs(i)/half,edge=top+round(e**5*20+noise(i,1,7,8)*3),foot=max(edge+8,land(c+i)+22+round(noise(i,3,12,9)*16));
+        const e=abs(i)/half,edge=min(land(c+i)+2,top+round(e**5*20+noise(i,1,7,8)*3)),foot=max(edge+4,top+20+round(46*(1-e**4)+h2(floor((c+i)/7),2,23)*20));
         for(let y=edge;y<foot;y+=2){const n=noise(c+i,y*.34,8,19)*1.1+(i<-10?.2:i>22?-.22:0);box(c+i,y,2,2,y<edge+3?R.olive[n>.6?4:3]:rock[clamp(floor(n*4.4),0,4)])}
       }
     };
-    const top=land(292)+30;crag(292,66,top);
-    keep(296,top-36,9,40,20);keep(292,top+3,25,42,0);keep(262,top+5,8,64,16);keep(324,top+5,9,56,18);keep(240,top+8,6,32,12);keep(348,top+9,6,28,10);
-    box(284,top-13,16,17,q[0]);lit(255,()=>{box(286,top-10,12,14,R.amber[3]);box(288,top-9,8,13,R.amber[4])});
-    lamp(292,top-14,130,.8,amberGlow);glow(292,top-6,26,'lantern');glow(296,top-60,16,'lantern');yield;
+    yield* citadel(292,land).ground();
     const abbey=land(1850)+26;crag(1850,58,abbey);keep(1812,abbey+4,10,66,26);keep(1862,abbey+4,30,26,0);
     for(let j=0;j<20;j++){const b=34-j*.5;box(1862-b,abbey-22-j,2*b,1,roof[j%4===3?1:3]);box(1862+b*.4,abbey-22-j,b*.6,1,roof[2])}
     lit(255,()=>{for(let i=0;i<4;i++){box(1842+i*13,abbey-16,4,10,R.amber[4]);box(1843+i*13,abbey-18,2,2,R.amber[4])}oval(1812,abbey-46,3,3,R.amber[4])});lamp(1856,abbey-12,110,.7,amberGlow);glow(1812,abbey-46,20,'lantern');yield;
@@ -4860,15 +5384,32 @@ globalThis.HubWorld=(()=>{
       else lit(190,()=>{shard(x-34,y-64,-PI/2-.3,18,7,R.ice);shard(x+28,y-52,-PI/2+.3,22,8,R.pink);for(let i=0;i<4;i++)art(x-30,y-52+i*11,['.3.','343','.3.'],[0,0,0,R.ice[3],R.ice[5]])});
       lamp(x,y-30,80,.5,v?[.5,.75,1]:[1,.7,.45]);
     },
-    // The light of the lake: a cairn no taller than the tent beside it, and a fire in a basket.
+    // The lighthouse of the lake. It runs by itself, so it has no door and no windows and stays as
+    // tall as the trees beside it. Its lamp, gears and beams move in weather.js.
     beacon(x,y,v){
-      const s=T.stone;shade(x+2,y,16,5);slab(x-13,y+1,27,5,5,s);slab(x-9,y-6,19,5,4,s);clump(x-11,y-1,3,2.6,T.leaf[T.id?1:4]);clump(x+12,y,3,2.4,T.leaf[T.id?3:4]);
-      const m=v===2?R.hull:R.iron;for(const a of [-5,5])line(x+a,y-13,x+a*.5,y-24,m[1],2);line(x,y-12,x,y-24,m[3],2);
-      if(v===2){box(x-6,y-27,13,3,m[0]);box(x-5,y-27,11,1,m[5]);lit(255,()=>{ball(x,y-32,4,4,R.ice,2);oval(x-1,y-33,1,1,paper)})}
-      else{for(let j=0;j<6;j++)box(x-7+j*.5,y-29+j,15-j,1,m[j?1:4]);for(const a of [-4,0,4])box(x+a,y-28,1,4,m[4]);
-        if(v===1)lit(230,()=>{shard(x-3,y-28,-PI/2-.3,10,5,R.pink);shard(x+3,y-28,-PI/2+.3,10,5,R.violet);shard(x,y-28,-PI/2,16,6,R.ice)});
-        else lit(255,()=>{for(const [a,h,b] of [[-3,8,3],[2,12,4],[4,7,2]])for(let j=0;j<h;j++){const n=b*sin(min(1,(1-j/h)*1.35)*PI/2);box(x+a-n,y-29-j,2*n+1,1,R.lava[j<h*.5?4:3])}box(x-1,y-33,3,4,R.lava[5])})}
-      lamp(x,y-28,110,.9,v?[.45,.85,1]:amberGlow);glow(x,y-31,24,v?'crystal':'flame',v?'#9ef3e8':'#ffb35c');
+      const s=T.stone;shade(x+3,y+1,25,7);
+      if(v===1){ // columns of basalt with two horns that hold a floating crystal
+        for(const [a,w,h] of [[-17,9,17],[9,9,21],[-10,9,31],[1,10,38]]){pipe(x+a,y-h,w,h+3-abs(a+4)*.12,s);box(x+a,y-h,w,1,s[5]);box(x+a+1,y-h+1,w-2,2,s[4]);box(x+a,y-h+3,w,1,s[1])}
+        for(const d of [-1,1])for(let k=0;k<30;k++){const p=k/29,w=round(5-3.4*p),u=x+d*(5+15*sin(p*PI*.62)-(p>.7?(p-.7)*16:0))-(w>>1),z=y-30-k*1.55;box(u-1,z,w+2,2,s[0]);box(u,z,w,2,s[d<0?4:3]);dot(u,z,s[5])}
+        lit(235,()=>{for(let k=0;k<26;k++){const z=y-3-k;dot(x-5+round(sin(k*.55)*2),z,R.ice[k%5?3:5]);if(k<18)dot(x+6+round(sin(k*.7+2)*2),z,R.violet[k%4?4:5])}
+          shard(x-16,y+1,-PI/2-.5,11,5,R.violet);shard(x+19,y+1,-PI/2+.4,13,5,R.ice);shard(x+14,y+3,-PI/2-.1,7,4,R.pink)});
+        for(const [a,b] of [[-14,2],[4,4],[16,2]])clump(x+a,y+b,3,2.4,T.leaf[1]);
+      }else if(v===2){ // a mast on three feet, solar wings and running lights
+        const h=R.hull;for(const a of [-17,17]){line(x+a,y+1,x+a*.2,y-26,h[0],5);line(x+a,y+1,x+a*.2,y-26,h[4],3);slab(x+a-4,y+2,9,3,3,h)}
+        slab(x-8,y+3,17,4,5,h);pipe(x-4,y-52,9,52,R.panel);for(const j of [9,24,39]){box(x-6,y-j-2,13,5,h[0]);box(x-5,y-j-1,11,3,h[3]);box(x-5,y-j-1,11,1,h[5])}
+        for(const d of [-1,1]){box(d<0?x-13:x+5,y-31,9,2,h[2]);const l=d<0?x-29:x+13;box(l,y-38,17,15,h[0]);box(l+1,y-37,15,13,R.blue?R.blue[1]:h[1]);for(let i=0;i<3;i++)for(let k=0;k<3;k++){box(l+2+i*5,y-36+k*4,4,3,R.ice[1]);box(l+2+i*5,y-36+k*4,4,1,R.ice[2])}}
+        box(x-11,y-57,23,6,h[0]);box(x-10,y-56,21,4,h[3]);box(x-10,y-56,21,1,h[5]);
+      }else{ // an open frame of timber with a clockwork inside
+        slab(x-20,y+2,41,6,6,s);slab(x-16,y-5,33,5,4,s);const O=R.oak;
+        for(const a of [-9,9])line(x+a,y-12,x+a*.62,y-54,O[1],2);
+        box(x-1,y-54,3,44,R.gold[1]);box(x-1,y-54,1,44,R.gold[4]);
+        for(const j of [0,1]){const a=12-j*2.6,b=y-14-j*20;line(x-a,b,x+a-2.4,b-19,R.iron[1],2);line(x+a,b,x-a+2.4,b-19,R.iron[2],2);box(x-a-1,b-20,2*a+2,2,O[1]);box(x-a-1,b-20,2*a+2,1,O[4])}
+        for(const a of [-15,15]){line(x+a,y-10,x+a*.62,y-54,O[0],5);line(x+a,y-10,x+a*.62,y-54,O[2],3);line(x+a-1,y-10,x+a*.62-1,y-54,O[4],1)}
+        slab(x-15,y-54,31,4,4,O);for(let a=-14;a<16;a+=4)box(x+a,y-63,1,6,R.iron[3]);box(x-14,y-63,29,1,R.iron[5]);
+        for(let j=0;j<11;j++){const b=1+j*.98;row(x,y-88+j,b,R.copper)}box(x-12,y-77,25,2,R.copper[1]);box(x-12,y-77,25,1,R.copper[4]);box(x,y-95,1,8,R.iron[4]);
+        clump(x-19,y+2,4,2.6,T.leaf[4]);clump(x+18,y+3,4,2.4,T.leaf[4]);
+      }
+      const z=y-(v===2?64:67);lamp(x,z,150,1,v===1?[.6,.75,1]:v===2?[.5,.9,1]:amberGlow);anchors.beacon=[x,z];
     }
   });
   // Woods, glades, the river and the shore beside the map. The strip fits the right edge of
@@ -5019,7 +5560,11 @@ globalThis.HubWorld=(()=>{
     if(name==='sky'||name==='vault'&&kept.T.id!==1)return (function*(T){to.set(heaven(mood,T,NORTH,name==='vault'?TILE:0))})(kept.T);
     return (function*(owner){
       if(!owner.strips?.[name])yield* strip(name,owner);
-      yield* expose(owner.strips[name],mood,to,true);
+      const S=owner.strips[name];if(!S.pieces)return yield* expose(S,mood,to,true);
+      for(const p of S.pieces){
+        const one=new Uint32Array(p.w*p.h),w=strips[name][2];yield* expose(p,mood,one,true);
+        for(let j=0;j<p.h;j++)to.set(one.subarray(j*p.w,(j+1)*p.w),(p.v+j)*w+p.u);
+      }
     })(kept);
   }
   // Where the map leaves the sky open: an own small mask, so that peaks can stand behind its edge.
@@ -5728,8 +6273,10 @@ globalThis.GuildGrove=(()=>{
       const w=wind(c.foot[0],t),amp=3.2*c.power,[lx,ly]=c.leaf;
       g.drawImage(sheet,...c.back,c.w,c.h,c.x,c.y,c.w,c.h);
       // Rows that lean by the same whole number of screen pixels travel together.
+      // The lashes of a willow hang from a top that stays, and a slow wave runs down to their ends.
       const lean=j=>{
         const q=1-(j+2)/c.h;
+        if(c.weeps)return round(((1-q)**1.4*(amp*1.2*(w-.1)+(.9+1.5*w)*sin(t*1.25-j*.055+c.id*1.7)))*D);
         return round((amp*q*(w-.1)+.5*c.power*q*(.3+w)*sin(t*1.6+j*.15+c.id))*D);
       };
       for(let j=0;j<c.h;){
@@ -5805,19 +6352,23 @@ globalThis.GuildGrove=(()=>{
       }
     }
   }
+  // How far the wind has carried something light that let go at x a while ago.
+  function carried(wind,x,born,a){let sum=0;for(let i=0;i<10;i++)sum+=wind(x,born+a*(i+.5)/10);return sum*a/10}
   // Leaves let go of a real twig in a gust, follow the same wind that bends the crown, are
   // held up now and then, and lie still for a moment. Most of the time a tree lets none go.
+  // Something painted stands nearer to the viewer than the line where the leaf will lie.
+  const hidden=({depth:d},x,y,ground)=>!!d&&d.foot[(y>>1)*d.w+(x>>1)]>ground+2;
   function leaves(g,v,t,plan,wind,box,seen,anchors,ring){
     let count=0;
     for(const c of plan.crowns){
-      if(c.power<.5||!c.twigs.length||!seen(c.x-150,c.y-20,c.w+190,c.h+130))continue;
+      if(c.power<.5||c.needles||!c.twigs.length||!seen(c.x-150,c.y-20,c.w+190,c.h+130))continue;
       for(let s=0;s<2;s++){
         const key=c.id*3+s,period=15+hash(key,1)*13,late=t+hash(key,2)*period,turn=floor(late/period),age=late-turn*period,born=t-age;
         const q=k=>hash(key*17+k,turn);
         if(wind(c.foot[0],born)<.34+q(1)*.22)continue;
         const [tx,ty]=c.twigs[floor(q(2)*c.twigs.length)],y0=c.y+ty,x0=c.x+tx;
         const ground=c.foot[1]+2+q(3)*30,fall=(ground-y0)/(8+q(4)*6);
-        const drift=a=>{let sum=0;for(let i=0;i<10;i++)sum+=wind(x0,born+a*(i+.5)/10);return (sum*a/10)*(17+q(5)*10)};
+        const drift=a=>carried(wind,x0,born,a)*(17+q(5)*10);
         const landing=x0+drift(fall),place=anchors.cover?.(landing,ground)||'ground';
         if(place==='floor'||place==='roof'||fall<1)continue;
         const wet=place==='water'&&!anchors.deckAt?.(landing,ground),rest=wet?5:3.4;
@@ -5827,7 +6378,7 @@ globalThis.GuildGrove=(()=>{
         const held=q(7)<.45?13*sin(PI*clip((air-.25)/.45))**2:0;
         let x=x0+drift(min(age,fall))+swing*5.5*sin(air*PI),y=y0+(ground-y0)*eased-held-abs(cos(age*2.1+phase))*1.6*(1-air);
         if(age>fall&&wet){x+=(age-fall)*4;y+=sin(t*2+key)*.7;if(age-fall<1.2)ring(g,landing,ground,(age-fall)/1.2,7)}
-        if(!seen(x-4,y-4,8,8+ground-y))continue;
+        if(!seen(x-4,y-4,8,8+ground-y)||hidden(anchors,x,y,ground))continue;
         if(++count>14)return;
         const gone=clip((fall+rest-age)/1.1),shape=shapes[age>fall?4:floor((swing*.5+.5)*3.99)];
         if(age<fall){g.globalAlpha=.1+.2*air;box(g,x-1+(ground-y)*.2,ground+1,2+round(air*2),1,night)}
@@ -5854,6 +6405,25 @@ globalThis.GuildGrove=(()=>{
     });
     g.globalAlpha=1;
   }
+  // The large leaves of a gust, every fifteen seconds. Each lets go of a twig on a tall tree,
+  // falls no further than that tree is high and lies there for a moment. The painter gets the
+  // line on the ground as well, so whatever stands in front of the tree also hides its leaves.
+  function petals(t,plan,wind,anchors){
+    const tall=plan.crowns.filter(c=>c.power>=.5&&!c.needles&&c.twigs.length&&c.foot[1]>90),list=[];
+    for(let i=0;i<min(48,tall.length*1.4);i++){
+      const late=t-i%7*.52-hash(i,31)*2.5,turn=floor(late/15),age=late-turn*15,born=t-age;
+      const q=k=>hash(i*19+k,turn),c=tall[floor(q(1)*tall.length)],[tx,ty]=c.twigs[floor(q(2)*c.twigs.length)];
+      const x0=c.x+tx,y0=c.y+ty,ground=c.foot[1]+3+q(3)*24,fall=(ground-y0)/(10+q(4)*5),rest=2.6;
+      if(fall<1||age>fall+rest)continue;
+      const drift=a=>carried(wind,x0,born,a)*(15+q(5)*9),landing=x0+drift(fall);
+      if(['floor','roof'].includes(anchors.cover?.(landing,ground)))continue;
+      const down=age>=fall,air=min(1,age/fall),turned=(born+min(age,fall))*2.3+i*4.7;
+      const sway=(sin(turned*.62)-sin((born*2.3+i*4.7)*.62))*9*min(1,(1-air)*3);
+      list.push({x:x0+drift(min(age,fall))+sway,y:y0+(ground-y0)*(air-.08*sin(air*tau*1.5+i)*sin(air*PI)),
+        ground,angle:turned,down,tints:c.tints,alpha:min(1,age*4)*clip(fall+rest-age)});
+    }
+    return list;
+  }
   // A single spark leaves an old book or a dim crystal, rises and is gone. Never over a head.
   function essence(g,t,anchors,box,seen,dark){
     const from=[...(anchors.archive?.shelves||[]).map(([x,y])=>[x,y,0]),...(anchors.lamps||[]).filter(l=>l[4]==='crystal').slice(0,14).map(([x,y])=>[x,y-4,1])];
@@ -5867,12 +6437,12 @@ globalThis.GuildGrove=(()=>{
     });
     g.globalAlpha=1;
   }
-  return {plant,blend,drop,canopy,dapple,beams,grass,leaves,fireflies,essence};
+  return {plant,blend,drop,canopy,dapple,beams,grass,leaves,petals,fireflies,essence};
 })();
 </script>
 <script>// Atmosphere is local to the view. Only a lighting transition needs a second map.
 globalThis.GuildWeather=(()=>{
-  const {sin,cos,PI,abs,min,max,round,floor}=Math, tau=2*PI;
+  const {sin,cos,PI,abs,min,max,round,floor,sqrt}=Math, tau=2*PI;
   const clip=x=>max(0,min(1,x));
   const ease=x=>x*x*(3-2*x);
   const names={dusk:'Золотой час',rain:'Дождь у камина',night:'Ночь фонарей',dawn:'Рассвет',day:'Ясный день'};
@@ -6132,6 +6702,39 @@ globalThis.GuildWeather=(()=>{
       }
       g.globalAlpha=1;
     }
+    // How much of the land shows: the view opens to it, and it unfolds once it is painted.
+    reveal(v,t){return [ease(clip((t-(this.unfold??t))/1.1)),max(clip((v.reach||0)*5),clip((v.w/v.scale-HubWorld.width)/24))]}
+    // Where a piece of the tower city hangs just now, in whole pixels of the map.
+    float([,,,,,,rise,swing,from,aside,turn],t){return [round(aside*cos(t*2*PI/turn+from)),round(rise*sin(t*2*PI/swing+from))]}
+    // The pieces of the city that hang in the air. Beside the map they belong to the painted land,
+    // which is drawn anew only now and then; the city behind the map itself moves in every frame.
+    hover(g,v,t,near){
+      const l=this.land.aloft,o=HubWorld.strip('aloft')?.own;if(!l||!o||!this.land.near)return;
+      const [X,Y]=HubWorld.extent('near'),p=this.phase(l,t),[open,far]=near?this.reveal(v,t):[1,1],show=open*far;if(show<=0)return;
+      for(const [x,y] of this.tiles('near',v)){
+        if(abs(x-X)<HubWorld.width!==near)continue;
+        g.save();g.translate(x-X,y-Y);g.imageSmoothingEnabled=v.scale<1;
+        const each=(sheet,alpha)=>{g.globalAlpha=alpha;for(const q of o.aloft){const [a,b,w,h,i,j]=q,[dx,dy]=this.float(q,t);g.drawImage(sheet,a,b,w,h,i+dx,j+dy,w,h)}};
+        if(l.old)each(l.old,show);each(l.now,l.old||l.fresh?show*p:show);
+        if(near){
+          // The thread of water keeps to its island and thins out to mist on the way down.
+          const [a,b,end]=o.thread,[dx,dy]=this.float(o.aloft[0],t),flow=floor(t*18),dim=1-.3*this.weight('night',t);
+          for(let j=b+dy;j<end;j++){
+            const k=j-b-dy,q=((k-flow)%7+7)%7;if(k>=28&&(k-flow)&1)continue;
+            g.globalAlpha=show*dim*(k<28?.92:.8-(k-28)*.02);box(g,a+dx,j,k<15?2:1,1,q===0?'#f2ffff':'#a9dbe8');
+            if(k>24&&q===3)box(g,a+dx+(k&1?2:-1),j,1,1,'#a9dbe8');
+          }
+          // Sparks rise with the light that holds the crown.
+          const [c,low,high]=o.gap;
+          for(let i=0;i<9;i++){
+            const f=(t*(.09+i%3*.025)+i*.37)%1,r=4+i*7%15+7*f;
+            g.globalAlpha=show*sin(f*PI)*.9;box(g,c+sin(i*2.4+t*.5+f*3)*r,low-(low-high)*f,1,1,i%3?'#ffd978':'#fff6cf');
+          }
+        }
+        g.restore();
+      }
+      g.globalAlpha=1;
+    }
     // A place in the sky, given in pixels of the world, on the screen and back.
     spot(v,x,y){const [dx,dy]=this.drift('sky',v);return [v.tx+(x+dx)*v.scale,v.ty+(y+dy)*v.scale]}
     at(v,x,y){const [dx,dy]=this.drift('sky',v);return [(x-v.tx)/v.scale-dx,(y-v.ty)/v.scale-dy]}
@@ -6139,8 +6742,8 @@ globalThis.GuildWeather=(()=>{
     // Whatever the window shows past the map: the sky and the peaks above, woods to both sides,
     // the lake below. The sky band of the map itself gives way to the deep sky as the view opens.
     around(g,map,v,t){
-      const {width:W,height:H,beyond:{north,south},dome}=HubWorld,s=v.scale,open=ease(clip((t-(this.unfold??t))/1.1));
-      const far=max(clip((v.reach||0)*5),clip((v.w/s-W)/24)),show=open*far,dpr=this.dpr=g.canvas?.width?g.canvas.width/v.w:1,left=v.tx,right=v.tx+W*s;
+      const {width:W,height:H,beyond:{north,south},dome}=HubWorld,s=v.scale,[open,far]=this.reveal(v,t);
+      const show=open*far,dpr=this.dpr=g.canvas?.width?g.canvas.width/v.w:1,left=v.tx,right=v.tx+W*s;
       g.save();
       if(open<1||!this.ready||Object.values(this.land).some(l=>l.fresh&&this.phase(l,t)<1)){
         // The haze leaves exactly as fast as the land comes, also where both are still faint.
@@ -6157,6 +6760,7 @@ globalThis.GuildWeather=(()=>{
           this.figures(d,{x:-ox/s,y:-oy/s,w:v.w/s,h:max(0,oy/s)},t,this.starlight(t));d.restore();
         }
         this.orbs(d,v,t);for(const n of ['far','near','roof'])this.lay(d,n,v,t);
+        d.save();d.translate(v.tx,v.ty);d.scale(s,s);this.hover(d,v,t,false);d.restore();
         // Cut out what the map covers, all but its open sky.
         d.globalCompositeOperation='destination-out';
         this.mask||=pour(this.solid(),W,dome);
@@ -6238,7 +6842,14 @@ globalThis.GuildWeather=(()=>{
   }
   function box(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),w,h)}
   function line(g,x,y,a,b,c,w=1){
-    g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke();
+    // Steps of whole pixels, one box for every straight run.
+    x=round(x);y=round(y);a=round(a);b=round(b);w=max(1,round(w));
+    const n=max(1,abs(a-x),abs(b-y)),tall=abs(b-y)>abs(a-x),at=i=>[round(x+(a-x)*i/n),round(y+(b-y)*i/n)];
+    for(let i=0,k;i<=n;i=k){
+      const [u,v]=at(i);let e=[u,v];
+      for(k=i+1;k<=n;k++){const q=at(k);if(tall?q[0]!==u:q[1]!==v)break;e=q}
+      box(g,min(u,e[0]),min(v,e[1]),abs(e[0]-u)+(tall?w:1),abs(e[1]-v)+(tall?1:w),c);
+    }
   }
   const outline='#291932',brass='#e69448',cream='#fff1bb',spark='#ffd77e';
   function lantern(g,x,y,region,floating=false){
@@ -6321,9 +6932,13 @@ globalThis.GuildWeather=(()=>{
       const phase=(t+2)%16,x=1174,y=1050;
       if(phase<1.1){
         const u=phase/1.1;
-        g.save();g.translate(x+61*u,y-130*u*(1-u));g.rotate(Math.atan(2.1*(u*2-1)));
-        box(g,-5,-3,12,6,'#f6a543');box(g,-7,-2,9,3,'#ffe8a5');box(g,4,-2,2,2,outline);
-        box(g,-10,-3,4,6,'#ec6f48');g.restore();
+        // Turned pixel by pixel: every point looks up its place on the fish at rest.
+        const q=Math.atan(2.1*(u*2-1)),c=cos(q),s=sin(q),X=round(x+61*u),Y=round(y-130*u*(1-u));
+        for(let j=-11;j<12;j++)for(let i=-11;i<12;i++){
+          const a=floor(i*c+j*s+.5),b=floor(j*c-i*s+.5),on=(x,y,w,h)=>a>=x&&a<x+w&&b>=y&&b<y+h;
+          const k=on(-10,-3,4,6)?'#ec6f48':on(4,-2,2,2)?outline:on(-7,-2,9,3)?'#ffe8a5':on(-5,-3,12,6)?'#f6a543':null;
+          if(k)box(g,X+i,Y+j,1,1,k);
+        }
       }
       if(phase<1.35)ring(g,x,y,phase/1.35,20);
       if(phase>1.1&&phase<2.4)ring(g,x+61,y,(phase-1.1)/1.3,23);
@@ -6340,9 +6955,10 @@ globalThis.GuildWeather=(()=>{
       const p=(t*(147+i%7*12)+i*377)%(h+12),b=y+p-9;
       const a=x+((w*2+i*129.39+p*drift)%w);
       if(mask&&mask(a,b))continue;
-      g.moveTo(a,b);g.lineTo(a+drift*8,b+7+i%5);
+      const n=4+(i%5>>1),u=round(a),v=round(b);
+      g.rect(u,v,1,n);g.rect(u+round(drift*8),v+n,1,n-1);
     }
-    g.lineWidth=.85;g.strokeStyle='#a4dfff';g.stroke();g.globalAlpha=1;
+    g.fillStyle='#a4dfff';g.fill();g.globalAlpha=1;
   }
   function gate(g,t,v,a,rain,night,region){
     const [x,y,r]=a.gate||[768,372,54];
@@ -6412,6 +7028,75 @@ globalThis.GuildWeather=(()=>{
     g.globalAlpha=show;g.drawImage(c,X-34,Y-48);g.globalAlpha=1;
     feather(g,X+15,Y-9,18,16,'#ffb44f',show*lamp*(.25+.35*night));
     for(let j=1;j<5;j++){g.globalAlpha=show*.5*(1-j/5);box(g,X-16-j*9,Y+3+j,7,1,'#dbffff')}g.globalAlpha=1;
+  }
+  // The automatic lighthouse. Two warm beams of a clockwork lamp, three coloured ones from the
+  // crystal, or a narrow searchlight that leaves a fading trail. It wakes with the dark or the
+  // rain. While somebody waits for an answer it turns faster and one of its beams is amber.
+  function lighthouse(g,sky,x,y,v,t,waiting,show,night,rain,step=1){
+    const L=sky.lighthouse||={turn:0,wait:0,at:t},dt=max(0,min(.3,t-L.at)),w=L.wait+=((waiting?1:0)-L.wait)*min(1,dt*1.2);
+    L.at=t;L.turn=(L.turn+dt*([.42,.3,.52][v]+.4*w))%(2*PI);
+    const q=L.turn,lz=y-(v===2?64:67),far=430,k=show*(.3+.34*night+.1*rain+.08*w);
+    const tone=(c,m)=>w>.45?m:c,beams=v===1?[['#a9fff0','#7fe9ff'],['#f0c2ff','#c98bff'],['#ffd0ea','#ff9ccd']]:v===2?[['#e8ffff','#7fefff']]:[['#fff5cc','#ffe19a'],['#fff5cc','#ffe19a']];
+    // A wedge on the plane of the water, seen from above like the rest of the world. Its edges
+    // are steps of map pixels: one path of rows, filled once with light that fades outwards.
+    // Far away a row is as high as a point of the screen.
+    const X=round(x),Z=round(lz);
+    const wedge=(a,spread,n,c,d,power)=>{
+      const sink=62*(n/far)/.34,p=[[sin(a)*2,-cos(a)*2]];
+      for(let i=0;i<=4;i++){const u=a-spread+i*spread/2;p.push([cos(u)*n,(sin(u)*n+sink)*.34])}
+      p.push([-sin(a)*2,cos(a)*2]);const ys=p.map(q=>q[1]),top=floor(min(...ys)),low=max(top+1,round(max(...ys)));
+      g.save();g.translate(X,Z);g.beginPath();
+      for(let v=top;v<low;v+=step){
+        let l=1e9,r=-1e9;
+        for(let i=0;i<p.length;i++){
+          const [A,B]=p[i],[C,D]=p[(i+1)%p.length],m=v+step/2;
+          if(B<=m!==D<=m){const e=A+(C-A)*(m-B)/(D-B);l=min(l,e);r=max(r,e)}
+        }
+        if(r>l)g.rect(round(l),v,max(1,round(r)-round(l)),step);
+      }
+      g.scale(1,.34);const light=g.createRadialGradient(0,0,3,0,sink,n);
+      if(light?.addColorStop){
+        light.addColorStop(0,c);light.addColorStop(.25,d+'b4');light.addColorStop(.62,d+'5a');light.addColorStop(.97,d+'00');
+        g.globalAlpha=min(1,power);g.fillStyle=light;g.fill();
+      }
+      g.restore();
+    };
+    const facing=beams.map((_,i)=>max(0,sin(q+i*2*PI/beams.length))),flare=max(...facing)**8;
+    beams.forEach(([c,d],i)=>{
+      const a=q+i*2*PI/beams.length,u=i||v===2?c:tone(c,'#ffd590'),z=i?d:tone(d,'#ff9f3a');
+      if(v===2)for(let j=1;j<7;j++)wedge(a-j*.12,.06,far*.92,z,z,k*.75*(1-j/7));
+      wedge(a,v===2?.075:v===1?.12:.17,far,u,v===2?d:z,k*(v===2?1.25:1));
+      wedge(a,v===2?.016:.05,far*.8,u,u,k*.8);
+      // Where the beam meets the water it leaves a pool of glitter.
+      const px=x+cos(a)*far*.66,py=lz+sin(a)*far*.66*.34+41;feather(g,px,py,58,15,z,k*.55);
+      for(let j=0;j<9;j++){const s=sin(t*5+j*2.1+i);if(s<.1)continue;g.globalAlpha=min(1,k*s*1.3);box(g,round(px+(j*37%96)-48),round(py+(j*17%22)-11),3+j%4,1,u)}
+    });
+    // The lamp itself, and the works that turn it.
+    g.globalAlpha=show;
+    const hot=['#ffe39a','#a9fff0','#a6f6ff'][v];
+    if(v===1){
+      const float=round(sin(t*1.3)*2.4);
+      for(let j=-13;j<=13;j++){const b=9*(1-abs(j)/14),e=round(cos(q*1.5)*b*.7);box(g,X-round(b)-1,Z+j+float,2*round(b)+3,1,outline);if(b>=1){box(g,X-round(b),Z+j+float,2*round(b)+1,1,j<0?'#8ff5ea':'#5fc7de');box(g,X+min(0,e),Z+j+float,abs(e)+1,1,j<0?'#f3fffb':'#b7f6f0')}}
+      for(let j=0;j<4;j++){const a=t*.9+j*PI/2,u=X+round(cos(a)*17),z=Z+round(sin(a)*5)+float;if(sin(a)<0&&abs(u-X)<9)continue;box(g,u-1,z-3,3,6,outline);box(g,u,z-2,1,4,j%2?'#e6a8ff':'#a9fff0')}
+    }else if(v===2){
+      const e=cos(q),b=round(3+7*abs(sin(q)));
+      box(g,X-9,Z-7,19,14,outline);box(g,X-8,Z-6,17,12,'#dbe9ee');box(g,X-8,Z+2,17,4,'#8fa9bb');box(g,X-8,Z-6,17,2,'#ffffff');
+      const u=X+round(e*7);if(sin(q)>-.35){box(g,u-(b>>1)-1,Z-5,b+2,10,outline);box(g,u-(b>>1),Z-4,b,8,hot);box(g,u-(b>>2),Z-3,max(1,b>>1),5,'#ffffff')}
+      box(g,X,Z-17,1,10,'#6d87a3');box(g,X-1,Z-19,3,3,t%1.2<.5?'#ff7d6d':'#7c3b45');
+      for(let j=0;j<6;j++){const on=(floor(t*6)-j)%6===0;box(g,X-1,y-8-j*7,3,2,on?'#f2ffff':'#3f8fa8')}
+    }else{
+      box(g,X-9,Z-9,19,18,outline);box(g,X-8,Z-9,17,17,'#7a4b2c');box(g,X-7,Z-8,15,15,hot);
+      const u=X+round(cos(q)*5),b=max(1,round(5*abs(sin(q))));box(g,u-b,Z-7,2*b+1,13,'#fff8dc');for(const a of [-8,-3,3,8])box(g,X+a,Z-9,1,18,outline);
+      const gear=(gx,gy,r,a,c,d)=>{for(let j=0;j<8;j++)box(g,round(gx+cos(a+j*PI/4)*r)-1,round(gy+sin(a+j*PI/4)*r)-1,3,3,outline);for(let j=-r;j<=r;j++){const n=round(sqrt(r*r-j*j));box(g,gx-n,gy+j,2*n+1,1,abs(j)===r?outline:c)}
+        for(let j=0;j<8;j++)box(g,round(gx+cos(a+j*PI/4)*r),round(gy+sin(a+j*PI/4)*r),1,1,d);for(let j=0;j<4;j++)box(g,round(gx+cos(a+j*PI/2)*r*.55),round(gy+sin(a+j*PI/2)*r*.55),1,1,outline);box(g,gx-1,gy-1,3,3,'#5b3227');box(g,gx,gy,1,1,'#fff3b8')};
+      gear(X-4,round(y-27),7,q*2,'#d99a3a','#ffe08a');gear(X+6,round(y-37),5,-q*2.8+.3,'#b56a3d','#f7b67a');
+      const drop=round((q/(2*PI))*18);box(g,X+9,round(y-34),1,6+drop,'#6d718c');box(g,X+7,round(y-28)+drop,5,6,outline);box(g,X+8,round(y-27)+drop,3,4,'#c9853a');
+      for(let j=0;j<3;j++){const a=t*(1.2+2*abs(wind(x,t)))+j*2.09;box(g,X+round(cos(a)*6)-1,Z-28,3,2,sin(a)>0?'#ffd9a0':'#a84f3a')}
+    }
+    feather(g,x,lz,(30+34*flare)*(1+.1*w*sin(t*6)),(28+26*flare)*(1+.1*w*sin(t*6)),hot,show*(.34+.24*night+.12*rain+.3*flare));
+    if(flare>.3)for(const [n,a] of [[17,.35],[9,.8]]){g.globalAlpha=show*flare*a*(.4+.6*night);box(g,X-n,Z,2*n+1,1,'#fffdf0');box(g,X,Z-round(n*.7),1,2*round(n*.7)+1,'#fffdf0')}
+    for(let j=0;j<6;j++){g.globalAlpha=show*(.14+.22*night+.12*w)*(1-j/7);box(g,X-7+j+round(sin(t*1.6+j)*2),round(y)+52+j*5,13-j*2,1,hot)}
+    g.globalAlpha=1;
   }
   // Life beyond the map: only a few slow things, drawn when the view is wide enough to see them.
   function beyond(g,v,t,sky,region,scene){
@@ -6489,14 +7174,9 @@ globalThis.GuildWeather=(()=>{
           sail(g,sky,x,H+fairway(x)+sin(t*1.1+i*2)*1.4,lab?['#d9f3ee','#7fe6e6']:cave?['#e6cdf6','#e59bff']:['#f3d9a8','#e8674f'],show*min(1,p*30,(1-p)*30),night,o.sites.isle||[]);
         }
         live(o,left);
-        // The signal fire on its cairn. It burns higher and warmer while somebody waits for an answer.
-        for(const [x,y] of o.sites.beacon||[]){
-          sky.wait=(sky.wait||0)+(min(1,(scene?.waiting||0)/3+(scene?.waiting?.55:0))-(sky.wait||0))*.03;
-          const w=sky.wait,k=.5+.5*sin(t*1.9),hot=cave?'#9ef3e8':lab?'#8df2ff':'#ffb35c';
-          feather(g,x,y-31,(30+26*w)*(1+.05*k),(28+24*w)*(1+.05*k),w>.3?'#ffb35c':hot,show*(.3+.22*night+.12*rain+.2*w+.06*k));
-          if(!cave&&!lab)for(let j=0;j<6;j++){const p=(t*.95+j*.17)%1;g.globalAlpha=show*(1-p);box(g,x-4+(j*5)%9+sin(t*3+j)*1.5,y-30-p*(11+9*w),2,2,p<.35?'#fff3a0':p<.7?'#ffb534':'#f77522')}
-          for(let j=0;j<5;j++){g.globalAlpha=show*(.16+.2*night+.16*w)*(1-j/6);box(g,x-7+j+sin(t*1.6+j)*2,H+318+j*5,13-j*2,1,hot)}
-          g.globalAlpha=1;
+        for(const [x,y,n] of o.sites.beacon||[]){
+          const u=left+x*v.scale,far=440*v.scale;
+          if(u>-far&&u<v.w+far)lighthouse(g,sky,x,y,n,t,scene?.waiting||0,show,night,rain,max(1,round(1.3/v.scale)));
         }
       });
     }
@@ -6514,7 +7194,7 @@ globalThis.GuildWeather=(()=>{
     const cover=a.cover||((x,y)=>y<295||y>790?'ground':'floor');
     const [x0,y0]=v.toWorld(0,0),[x1,y1]=v.toWorld(v.w,v.h);
     const x=max(0,x0),y=max(0,y0),w=min(1536,x1)-x,h=min(1152,y1)-y;
-    if((v.reach>.05||beyondMap(v))&&sky.unfold!==undefined)beyond(g,v,t,sky,region,scene);
+    if((v.reach>.05||beyondMap(v))&&sky.unfold!==undefined){sky.hover(g,v,t,true);beyond(g,v,t,sky,region,scene)}
     g.save();g.beginPath();g.rect(0,0,1536,1152);g.clip();
     ripple(g,t,v,a,rain,night);falls(g,v,t,a);
     const seen=(u,b,r,d)=>u<x+w&&u+r>x&&b<y+h&&b+d>y,day=sky.weight('day',t),dawn=sky.weight('dawn',t);
@@ -7889,7 +8569,7 @@ globalThis.GuildFolk=(()=>{
     K.local(one.x,one.y,z,0,()=>{
       K.circle(0,1,15,4,'#210f2d80');
       const g=one.gait,lean=p.walk?.045*abs(g.hx)*min(1,g.v/50)+.02*sin(g.step*.1):0,facing=beat.idle&&age>1&&['idle','write','trim'].includes(act)?beat.look:one.dir;
-      K.flip(facing,()=>K.local(0,0,1,lean,()=>body(one,k,id,D,A,S,p,t)));
+      K.flip(facing,()=>K.tilt(lean,()=>body(one,k,id,D,A,S,p,t)));
       K.flip(one.dir,()=>after?.());
       if(wet&&!['light','fish','sit','grill'].includes(act))K.flip(one.dir,()=>umbrella(k,id));
       if(chat&&(floor((clock-chat.at)/1.55)&1)===chat.turn)emote(chat.topic,one.dir*8,-58+round(sin(t*4)));
@@ -7916,6 +8596,146 @@ globalThis.GuildFolk=(()=>{
     return out;
   }
   return {Crew,layers,casts};
+})();
+</script>
+<script>// A small grid of whole pixels for everything an agent works with. Lines, rings and turned
+// parts get hard steps here instead of smooth edges, then the grid is enlarged as it is.
+globalThis.GuildPixels=(()=>{
+  const W=300,H=232,buf=new Uint32Array(W*H),inks=new Map();
+  let size=1,ox=0,oy=0,l=W,t=H,r=0,b=0,sheets,image;
+  const round=Math.round,min=Math.min,max=Math.max;
+  // '#rrggbb' or '#rrggbbaa' as one little-endian pixel.
+  function ink(c){
+    let v=inks.get(c);
+    if(v===undefined){
+      const n=parseInt(c.slice(1,7),16),a=c.length>7?parseInt(c.slice(7,9),16):255;
+      v=(a<<24|(n&255)<<16|n&0xff00|n>>16)>>>0;
+      if(inks.size>900)inks.clear();
+      inks.set(c,v);
+    }
+    return v;
+  }
+  function over(under,c){
+    const a=(c>>>24)/255,q=(under>>>24)/255*(1-a),o=a+q;if(!o)return 0;
+    const mix=s=>round(((c>>>s&255)*a+(under>>>s&255)*q)/o);
+    return (round(o*255)<<24|mix(16)<<16|mix(8)<<8|mix(0))>>>0;
+  }
+  function span(x,X,y,c){
+    if(y<0||y>=H)return;
+    if(x<0)x=0;if(X>W)X=W;if(x>=X)return;
+    if(x<l)l=x;if(X>r)r=X;if(y<t)t=y;if(y>=b)b=y+1;
+    const row=y*W;
+    if(c>>>24===255)buf.fill(c,row+x,row+X);
+    else for(let i=row+x;i<row+X;i++)buf[i]=over(buf[i],c);
+  }
+  function box(x,y,X,Y,c,cut){
+    for(let j=y;j<Y;j++){const k=cut&&(j===y||j===Y-1)?1:0;span(x+k,X-k,j,c)}
+  }
+  // World coordinates of a drawing under its matrix, in pixels of the grid.
+  const at=(m,x,y)=>[(m[0]*x+m[2]*y+m[4]-ox)/size,(m[1]*x+m[3]*y+m[5]-oy)/size];
+  const scale=m=>Math.hypot(m[0],m[1])/size;
+  // An outline is one unit wide. On a coarse grid it still keeps a whole pixel on each side.
+  function rect(m,x,y,w,h,color,rounded=false,outline=false){
+    const c=ink(color),u=scale(m);
+    if(Math.abs(m[1])>.001||Math.abs(m[2])>.001){
+      const e=outline&&u<1&&w>2&&h>2?(1-u)/u*.6:0;
+      fill([at(m,x-e,y-e),at(m,x+w+e,y-e),at(m,x+w+e,y+h+e),at(m,x-e,y+h+e)],c);return;
+    }
+    let [x0,y0]=at(m,x,y),[x1,y1]=at(m,x+w,y+h);
+    if(x1<x0)[x0,x1]=[x1,x0];
+    if(y1<y0)[y0,y1]=[y1,y0];
+    if(outline&&u<.99&&w>2&&h>2){
+      const a=round(x0+u),q=round(y0+u);
+      x0=a-1;x1=max(a+1,round(x1-u))+1;y0=q-1;y1=max(q+1,round(y1-u))+1;
+    }else{x0=round(x0);y0=round(y0);x1=max(x0+1,round(x1));y1=max(y0+1,round(y1))}
+    box(x0,y0,x1,y1,c,rounded&&x1-x0>2&&y1-y0>2);
+  }
+  function fill(points,c){
+    let top=Infinity,low=-Infinity;
+    for(const [,y] of points){top=min(top,y);low=max(low,y)}
+    for(let y=max(0,Math.floor(top));y<min(H,Math.ceil(low));y++){
+      const v=y+.5,hits=[];
+      points.forEach(([x,q],i)=>{
+        const [X,Q]=points[(i+1)%points.length];
+        if(q<=v!==Q<=v)hits.push(x+(X-x)*(v-q)/(Q-q));
+      });
+      hits.sort((p,q)=>p-q);
+      for(let i=0;i+1<hits.length;i+=2)span(round(hits[i]),max(round(hits[i])+1,round(hits[i+1])),y,c);
+    }
+  }
+  // Edges have odd widths and stay centred. A dark line is one pixel wider on both sides
+  // than the bright line that will be drawn over it.
+  const edging=(w,u)=>2*max(0,round((w*u-1)/2))+1;
+  const width=(w,u,dark)=>dark&&w>2?max(1,round((w-2)*u))+2:max(1,round(w*u));
+  function stroke(x,y,X,Y,c,T){
+    const lo=-Math.floor((T-1)/2),hi=Math.floor(T/2);
+    x=round(x-.5);y=round(y-.5);X=round(X-.5);Y=round(Y-.5);
+    const n=max(1,Math.abs(X-x),Math.abs(Y-y));let px,py;
+    for(let i=0;i<=n;i++){
+      const u=round(x+(X-x)*i/n),v=round(y+(Y-y)*i/n);
+      if(u===px&&v===py)continue;px=u;py=v;
+      for(let j=lo;j<=hi;j++){const e=T>2&&(j===lo||j===hi)?1:0;span(u+lo+e,u+hi+1-e,v+j,c)}
+    }
+  }
+  function line(m,x,y,X,Y,color,w=1,dark=false){stroke(...at(m,x,y),...at(m,X,Y),ink(color),width(w,scale(m),dark))}
+  function poly(m,points,color,edge,w=1){
+    const p=points.map(([x,y])=>at(m,x,y));
+    if(color)fill(p,ink(color));
+    if(edge){const c=ink(edge),k=edging(w,scale(m));p.forEach((q,i)=>stroke(...q,...p[(i+1)%p.length],c,k))}
+  }
+  function ellipse(m,x,y,a,q,color,edge,w=1){
+    const u=scale(m),[X,Y]=at(m,x,y),cx=round(X),cy=round(Y);
+    if(Math.abs(m[1])>.001&&Math.abs(a-q)>1){
+      const p=Array.from({length:32},(_,i)=>[x+Math.cos(i*Math.PI/16)*a,y+Math.sin(i*Math.PI/16)*q]);
+      return poly(m,p,color,edge,w);
+    }
+    const A=max(.8,a*u),B=max(.8,q*u),T=edging(w,u);
+    const half=(A,B,v)=>B>0&&Math.abs(v)<B?A*Math.sqrt(1-v*v/B/B):0;
+    for(let j=-Math.ceil(B);j<Math.ceil(B);j++){
+      const v=j+.5,out=round(half(A,B,v)),next=round(half(A,B,Math.abs(v)+1));if(!out)continue;
+      if(color)span(cx-out,cx+out,cy+j,ink(color));
+      if(!edge)continue;
+      // The ring never breaks: every row reaches over to the shorter row next to it.
+      const c=ink(edge),inn=min(out-1,round(half(A-T,B-T,v)),next);
+      if(inn<=0)span(cx-out,cx+out,cy+j,c);
+      else{span(cx-out,cx-inn,cy+j,c);span(cx+inn,cx+out,cy+j,c)}
+    }
+  }
+  function star(m,x,y,color,k){
+    const c=ink(color),u=scale(m),n=max(1,round(k*u)),[X,Y]=at(m,x+.5,y+.5),a=Math.floor(X),q=Math.floor(Y);
+    span(a-n,a+n+1,q,c);
+    for(let j=1;j<=n;j++){const e=n>3&&j===1?1:0;span(a-e,a+e+1,q-j,c);span(a-e,a+e+1,q+j,c)}
+  }
+  function ready(){
+    if(sheets===undefined){
+      sheets=null;
+      // Drawing from a canvas copies all of it, so small things get small sheets.
+      const made=globalThis.document?.createElement?[[40,40],[110,110],[W,H]].map(([w,h])=>{
+        const el=document.createElement('canvas');el.width=w;el.height=h;
+        return {el,w,h,g:el.getContext?.('2d',{willReadFrequently:true})};
+      }):[];
+      image=made[2]?.g?.createImageData?.(W,H);
+      if(image?.data?.buffer)sheets=made;
+    }
+    return !!sheets;
+  }
+  // The feet of the hero stand low in the middle of the grid, tools reach upwards.
+  function begin(pixel,x,y,whole=false){
+    size=pixel>0?pixel:1;pixel=size;
+    ox=(whole?round(x/pixel):x/pixel)*pixel-W/2*pixel;oy=(whole?round(y/pixel):y/pixel)*pixel-(H-52)*pixel;
+    l=W;t=H;r=b=0;
+  }
+  function end(g){
+    if(r<=l||b<=t)return;
+    const w=r-l,h=b-t,data=new Uint32Array(image.data.buffer);
+    for(let y=t;y<b;y++){const i=y*W;data.set(buf.subarray(i+l,i+r),i+l);buf.fill(0,i+l,i+r)}
+    const sheet=sheets.find(s=>w<=s.w&&h<=s.h);
+    sheet.g.putImageData(image,-l,-t,l,t,w,h);
+    g.imageSmoothingEnabled=false;
+    g.drawImage(sheet.el,0,0,w,h,ox+l*size,oy+t*size,w*size,h*size);
+    l=W;t=H;r=b=0;
+  }
+  return {ready,begin,end,rect,line,poly,ellipse,star,width:W,height:H,buf,area:()=>[l,t,r,b]};
 })();
 </script>
 <script>/* Draw in world coordinates. All sprite layers share the same pivot
@@ -7945,11 +8765,55 @@ const Atelier = (() => {
     ['#853b37','#ae593f','#db8850'],['#502334','#7b3c36','#ac5940']
   ];
   let g;
-  function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),w,h)}
+  // The matrix of the current drawing in the world, and the pixel layer while one is open.
+  let m=[1,0,0,1,0,0],px=null;
+  const step=([a,b,c,d,e,f],x,y,s,q)=>{
+    const u=cos(q)*s,v=sin(q)*s;
+    return [a*u+c*v,b*u+d*v,c*u-a*v,d*u-b*v,a*x+c*y+e,b*x+d*y+f];
+  };
+  // Everything inside is drawn on a grid with hard steps. Without a size one unit is one pixel.
+  function pixel(size,draw,whole=true,x=0,y=0,drop=0){
+    if(px||!GuildPixels.ready())return draw();
+    const [a,b,c,d,e,f]=m,q=a*d-b*c,unit=size||Math.hypot(a,b);
+    if(!q)return;
+    g.save();g.transform(d/q,-b/q,-c/q,a/q,(c*f-d*e)/q,(b*e-a*f)/q);
+    GuildPixels.begin(unit,a*x+c*y+e,b*x+d*y+f+drop*unit,whole);px=GuildPixels;
+    try{draw()}finally{px=null;GuildPixels.end(g);g.restore()}
+  }
+  // A line, a ring or a turned part outside of any layer gets a small layer of its own, in the
+  // units it is drawn in but never finer than the map. So nothing on the map has smooth edges.
+  function solo(x,y,draw){
+    if(px||!GuildPixels.ready())return false;
+    const fine=Math.hypot(m[0],m[1])<1;
+    pixel(fine?1:0,draw,fine,round(x),round(y),64);
+    return true;
+  }
+  // A part of the world around one place, on the grid of the map.
+  function grid(x,y,draw){
+    x=round(x);y=round(y);local(x,y,1,0,()=>pixel(1,()=>local(-x,-y,1,0,draw)));
+  }
+  function mirror(side,draw,x=0){
+    const old=m,[a,b,c,d,e,f]=m;m=[a*side,b*side,c,d,a*x+e,b*x+f];
+    if(px)draw();else{g.save();g.translate(x,0);g.scale(side,1);draw();g.restore()}
+    m=old;
+  }
+  // A body in motion leans by whole rows of pixels, it is never turned.
+  function tilt(angle,draw){
+    if(!angle)return draw();
+    const turn=()=>{const old=m,[a,b,c,d,e,f]=m;m=[a,b,c-a*angle,d-b*angle,e,f];draw();m=old};
+    if(px)turn();else if(!GuildPixels.ready())draw();else pixel(0,turn,false);
+  }
+  function r(x,y,w,h,c){
+    if(px)return px.rect(m,round(x),round(y),w,h,c,false,c===ink);
+    g.fillStyle=c;g.fillRect(round(x),round(y),w,h);
+  }
   function pill(x,y,w,h,c){
+    if(px)return px.rect(m,round(x),round(y),w,h,c,true,c===ink);
     r(x+1,y,w-2,h,c);r(x,y+1,1,h-2,c);r(x+w-1,y+1,1,h-2,c);
   }
   function line(x,y,X,Y,c,w=1){
+    if(px)return px.line(m,x,y,X,Y,c,w,c===ink);
+    if(solo((x+X)/2,(y+Y)/2,()=>line(x,y,X,Y,c,w)))return;
     g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke();
   }
   // A stroke antialiases inside the costume atlas and then gets magnified.
@@ -7958,25 +8822,36 @@ const Atelier = (() => {
     for(let i=0;i<=n;i++)r(x+(X-x)*i/n-w/2,y+(Y-y)*i/n-w/2,w,w,c);
   }
   function poly(points,fill,stroke,w=1){
+    if(!points.length)return;
+    if(px)return px.poly(m,points,fill,stroke,w);
+    if(solo(...points[0],()=>poly(points,fill,stroke,w)))return;
     g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
     if(fill){g.fillStyle=fill;g.fill()}
     if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
   }
   function circle(x,y,a,b,fill,edge,w=1){
+    if(px)return px.ellipse(m,x,y,a,b,fill,edge,w);
+    if(solo(x,y,()=>circle(x,y,a,b,fill,edge,w)))return;
     g.beginPath();g.ellipse(x,y,a,b,0,0,tau);
     if(fill){g.fillStyle=fill;g.fill()}
     if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke()}
   }
   function light(x,y,size,c){
+    // Glow stays soft. It lies over everything that was drawn before it.
+    if(px){px.end(g);const s=Math.hypot(m[0],m[1]);[x,y,size]=[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5],size*s]}
     const radial=g.createRadialGradient(x,y,0,x,y,size);
     radial.addColorStop(0,c);radial.addColorStop(1,c.slice(0,7)+'00');
-    r(x-size,y-size,size*2,size*2,radial);
+    g.fillStyle=radial;g.fillRect(round(x-size),round(y-size),size*2,size*2);
   }
   function sparkle(x,y,c,l=3){
+    if(px)return px.star(m,x,y,c,l);
     r(x-l,y,l*2+1,1,c);r(x,y-l,1,l*2+1,c);r(x-1,y-1,3,3,c);
   }
   function local(x,y,scale,angle,draw){
-    g.save();g.translate(round(x),round(y));g.scale(scale,scale);if(angle)g.rotate(angle);draw();g.restore();
+    if(angle&&solo(x,y,()=>local(x,y,scale,angle,draw)))return;
+    const old=m;m=step(m,round(x),round(y),scale,angle);
+    if(px)draw();else{g.save();g.translate(round(x),round(y));g.scale(scale,scale);if(angle)g.rotate(angle);draw();g.restore()}
+    m=old;
   }
   function head(a,t){
     const {hair,color,extra,dye,skin}=a.look,H=hairs[color],D=dyes[dye],S=skins[skin];
@@ -8078,31 +8953,42 @@ const Atelier = (() => {
   // One texel per costume pixel. Reuse matching poses across ticks and portraits.
   const blinks=(a,t)=>{const n=Math.floor(t/2.9+a.seed*.31),u=t/2.9+a.seed*.31-n;return u<.045||u>.09&&u<.125&&n%3===0};
   const poses=new Map();
-  let atlasPage,nextPose=0;
-  function person(a,t,p){
+  let atlasPage,upright,nextPose=0;
+  function person(a,t,p,lean=0){
     if(typeof document==='undefined'){paintPerson(a,t,p);return}
     const step=p.walk?round(2*sin(p.phase??t*13)):0;
-    const bob=round(.65*sin(t*3+a.seed)),blink=blinks(a,t);
-    const key=[Hall.encode(a.look),a.gaze,a.back,a.tint,step,bob,blink,p.deskArm,p.left,p.right,p.bend,!!p.walk,!!p.sit,round(sin(t*2)*1.5)].join('|');
+    // How far the crown of the head moves aside. The rows below follow in whole pixels.
+    const bob=p.walk?0:round(.65*sin(t*3+a.seed)),blink=blinks(a,t),shift=round(51*lean);
+    const key=[shift,Hall.encode(a.look),a.gaze,a.back,a.tint,step,bob,blink,p.deskArm,p.left,p.right,p.bend,!!p.walk,!!p.sit,round(sin(t*2)*1.5)].join('|');
     let layer=poses.get(key);
     if(!layer){
       if(!atlasPage){
-        atlasPage=document.createElement('canvas');atlasPage.width=46*12;atlasPage.height=56*10;
+        atlasPage=document.createElement('canvas');atlasPage.width=60*12;atlasPage.height=56*10;
+        upright=document.createElement('canvas');upright.width=60;upright.height=56;
       }
       const before=g,index=nextPose++%120;
-      layer=[(index%12)*46,Math.floor(index/12)*56];
-      g=atlasPage.getContext('2d');
-      g.save();g.clearRect(layer[0],layer[1],46,56);g.translate(layer[0]+23,layer[1]+51);
+      layer=[(index%12)*60,Math.floor(index/12)*56];
+      const [u,v]=shift?[0,0]:layer,page=atlasPage.getContext('2d');
+      g=shift?upright.getContext('2d'):page;
+      g.save();g.clearRect(u,v,60,56);g.translate(u+30,v+52);
       paintPerson(a,t,p);
       if(a.tint){
         g.globalCompositeOperation='source-atop';
-        r(-23,-51,46,56,a.tint);
+        r(-30,-52,60,56,a.tint);
       }
       g.restore();g=before;
+      if(shift){
+        const row=j=>round((52-j)/51*shift);
+        page.clearRect(...layer,60,56);page.imageSmoothingEnabled=false;
+        for(let j=0,k;j<56;j=k){
+          const d=row(j),w=60-Math.abs(d);for(k=j+1;k<56&&row(k)===d;)k++;
+          page.drawImage(upright,Math.max(0,-d),j,w,k-j,layer[0]+Math.max(0,d),layer[1]+j,w,k-j);
+        }
+      }
       if(poses.size>=120)poses.delete(poses.keys().next().value);
       poses.set(key,layer);
     }
-    g.imageSmoothingEnabled=false;g.drawImage(atlasPage,layer[0],layer[1],46,56,-23,-51,46,56);
+    g.imageSmoothingEnabled=false;g.drawImage(atlasPage,layer[0],layer[1],60,56,-30,-52,60,56);
   }
   function paintPerson(a,t,p){
     const {coat,dye,skin}=a.look,D=dyes[dye],S=skins[skin];
@@ -8153,7 +9039,7 @@ const Atelier = (() => {
     });
   }
   function portrait(ctx,a,w,h,bust=false) {
-    g=ctx;g.clearRect(0,0,w,h);
+    g=ctx;m=[1,0,0,1,0,0];g.clearRect(0,0,w,h);
     if(bust){local(w/2,h+22,2,0,()=>person({...a,seed:1},0,{}));return}
     // Whole multiples only: a costume texel never lands between two pixels.
     local(w/2,h*.97,Math.max(1,Math.floor(Math.min(w/36,h/50))),0,()=>person({...a,seed:1},0,{}));
@@ -8292,13 +9178,11 @@ const Atelier = (() => {
   }
   function book(x,y,t,scale=1,dye='#864085'){
     local(x,y,scale,0,()=>{
-      for(const side of [-1,1]){
-        g.save();g.scale(side,1);
+      for(const side of [-1,1])mirror(side,()=>{
         poly([[0,6],[1,-6],[7,-10],[18,-8],[18,7],[7,6],[1,9]],dye,ink,2);
         poly([[0,4],[0,-7],[7,-10],[16,-9],[16,4],[7,3],[1,6]],'#ffe5ac');
         for(let i=0;i<4;i++)r(4,-6+2*i,7+(i*7)%6,1,'#ad6751');
-        g.restore();
-      }
+      });
       const p=t%2.6;
       if(p<.65){
         const x=17*cos(p*Math.PI/.65);
@@ -8309,7 +9193,7 @@ const Atelier = (() => {
   }
   function familiar(kind,t,x,y,s=1){
     if(!kind||s<=0)return;
-    local(x+sin(t*1.9)*3,y+cos(t*3)*3,s,0,()=>{
+    local(x+sin(t*1.9)*3,y+cos(t*3)*3,s,0,()=>pixel(0,()=>{
       if(kind===4){book(0,0,t,.48);return}
       if(kind===2){
         line(-6,7,7,-8,ink,3);
@@ -8333,7 +9217,7 @@ const Atelier = (() => {
       }else if(kind===9)for(let j=0;j<4;j++)r(3*j-5+sin(t*5+j),1,2,6+round(sin(t*4+j)*2),c);
       if(kind!==5){pill(-6,-5,12,10,ink);pill(-5,-4,10,8,c);r(-3,-4,5,2,ivory)}
       for(const d of [-1,1])r(2*d-1,kind===5?2:-1,2,2,ink);
-    });
+    },false));
   }
   function kitchen(t,a){
     // While the cook is out, knife, pan and ladle carry on by themselves.
@@ -8472,6 +9356,12 @@ const Atelier = (() => {
   }
   // Desk duets and the six couriers use the same animation clock as the crew.
   function meeting(t,scene,region){
+    const [bx,by]=HubWorld.anchors.command?.bell||[822,489];
+    const nod=t-(scene.rung??-9),tilt=nod<1?round(2*sin(nod*19)*(1-nod)):0;
+    if(scene.alert||scene.crash){
+      light(bx,by,14+sin(7*t)*4,'#ffae3fa9');pill(bx-4+tilt,by-6,9,8,ink);r(bx-3+tilt,by-5,7,6,'#ff862c');
+    }else{pill(bx-4+tilt,by-6,9,8,ink);r(bx-3+tilt,by-5,7,6,'#b07a3c');r(bx-2+tilt,by-5,2,4,'#e2b56c')}
+    r(bx-5,by,11,2,gold);r(bx,by+2,2,2,ivory);
     if(!scene.lead&&!scene.aide)return;
     const plan=Math.floor(t/8)%9,beat=(t%8)/8,q=Math.sin(beat*Math.PI);
     const mail=scene.mail,d=mail?t-mail.at:9;
@@ -8479,11 +9369,6 @@ const Atelier = (() => {
     const tour=mail&&d<4.85,stamp=tour&&!mail.back&&d<1.4;
     const shine=scene.crash?'#ff6a62':stamp?gold:ice;
     const desk=HubWorld.anchors.command;
-    const [bx,by]=desk?.bell||[822,489];
-    if(scene.alert||scene.crash){
-      light(bx,by,14+sin(7*t)*4,'#ffae3fa9');pill(bx-4,by-6,9,8,ink);r(bx-3,by-5,7,6,'#ff862c');
-      r(bx-5,by,11,2,gold);r(bx,by+2,2,2,ivory);
-    }
     for(const [x,y] of desk?.seals?.slice(0,scene.stamps)||[])sparkle(x,y,gold,2);
     if(left||right){
       light(767,478,45+7*q,shine+'45');
@@ -8562,13 +9447,13 @@ const Atelier = (() => {
     for(const a of actors){
       if(a.parentId!==focus&&source.parentId!==a.id)continue;
       const height=Math.min(110,Math.abs(a.x-source.x)*.25+39);
-      g.beginPath();g.moveTo(source.x,source.y-62);
-      for(let i=1;i<=32;i++){
-        const p=i/32,x=source.x+(a.x-source.x)*p,y=source.y+(a.y-source.y)*p-62-height*4*p*(1-p);
-        g.lineTo(x,y);
-        if(i===1+Math.floor(t*17)%32)sparkle(x,y,ivory,2);
+      // A thread of whole map pixels with a spark running along it.
+      const n=Math.ceil(Math.hypot(a.x-source.x,a.y-source.y)/3)+24,run=Math.floor(t*n*.53)%n;let u,v;
+      for(let i=0;i<=n;i++){
+        const p=i/n,x=round(source.x+(a.x-source.x)*p),y=round(source.y+(a.y-source.y)*p-62-height*4*p*(1-p));
+        if(x!==u||y!==v)r(x,y,2,2,'#ffd671a8');u=x;v=y;
+        if(i===run)sparkle(x,y,ivory,2);
       }
-      g.strokeStyle='#ffd671a8';g.lineWidth=1.3;g.stroke();
     }
   }
   function courier(scene,t,actors){
@@ -8582,6 +9467,7 @@ const Atelier = (() => {
     const c=m.back?ice:gold;
     if(h<.74)return;
     if(p===1){
+      grid(x,y,()=>{
       const f=(h-3.81)/1.04;
       for(let j=0;j<7;j++){
         const u=j*tau/7;
@@ -8596,6 +9482,7 @@ const Atelier = (() => {
         else if(b.job===6)familiar(1,t,x,y-14,.86);
         else{pill(x-12,y-6,24,13,ink);r(x-10,y-4,20,9,'#319da3');r(x-8,y-2,14,1,ice)}
       }
+      });
       return;
     }
     light(x,y,23,c+'82');
@@ -8603,7 +9490,7 @@ const Atelier = (() => {
       const u=GuildLife.clamp(v+(m.back?1:-1)*j*.014);
       r(a.x+(b.x-a.x)*u,a.y-30+(b.y-45-a.y)*u-324*u*(1-u),2,2,j%2?c:ivory);
     }
-    local(x,y,1,.15*sin(7*t),()=>{
+    local(x,y,1,0,()=>pixel(1,()=>local(0,0,1,.15*sin(7*t),()=>{
       const w=sin(t*17)*7;
       if(m.kind===0){
         poly([[-13,-7],[13,0],[-11,7],[-6,0]],ivory,ink);
@@ -8618,7 +9505,7 @@ const Atelier = (() => {
         pill(-10,-6,20,13,ink);pill(-9,-5,18,11,ivory);
         line(-9,-5,0,2,'#a06535');line(9,-5,0,2,'#a06535');pill(-2,-1,5,5,'#f04c4e');
       }
-    });
+    })));
   }
 
 
@@ -8750,8 +9637,8 @@ const Atelier = (() => {
       return;
     }
     if(k===1){
-      const beam=g.createLinearGradient?.(0,-150,0,0);
-      if(beam?.addColorStop){beam.addColorStop(0,'#c06bff00');beam.addColorStop(.6,'#c77bff3a');beam.addColorStop(1,'#f0b8ff80');g.fillStyle=beam;g.fillRect(-34,-150,68,146)}
+      // A pillar of light in even steps.
+      for(let j=0;j<9;j++)r(-34,-150+j*16.3,68,17,'#d490ff'+(8+j*13).toString(16).padStart(2,'0'));
       runeWheel(t*1.5);magic(t);
       for(let j=0;j<12;j++){const v=(t*.5+j/12)%1,u=j*2.4+t*1.4;sparkle(cos(u)*(58-v*34),-8+sin(u)*14-v*126,j%3?'#f3abff':ivory,2+(1-v)*3)}
       familiar(6,t,cos(t*1.3)*52,-92+sin(t*1.3)*16,1.5*q);
@@ -8852,13 +9739,15 @@ const Atelier = (() => {
   const PI2=Math.PI;
   // The set stands in the same spot with its master and without. Forge, circle and hologram
   // surround the master, everything else has its place on the right.
+  // One pixel of a craft is one pixel of the map.
+  const grain=globalThis.__grain||1;
   function setup(a,t,q){
     const side=a.job>2&&!stations(a);
-    local(side?46:0,0,side?.84:1,0,()=>process(a.job,t+a.seed*.31,q));
+    pixel(grain,()=>local(side?46:0,0,side?.84:1,0,()=>process(a.job,t+a.seed*.31,q)));
   }
   function drawProcess(a,t){
     const [x,y]=post(a);
-    local(x,y,.52,0,()=>{if(a.job<3)circle(0,2,50,11,'#210f2d70');setup(a,t,GuildLife.clamp((t-a.vacant)/.7))});
+    local(x,y,.52,0,()=>{if(a.job<3)pixel(grain,()=>circle(0,2,50,11,'#210f2d70'));setup(a,t,GuildLife.clamp((t-a.vacant)/.7))});
   }
   function drawActor(a,t,company,scene,region){
     const mood=scene?.sky?.look(t);
@@ -8873,8 +9762,8 @@ const Atelier = (() => {
         const beat=t-(side<0?.43:0),busy=a.state==='working';
         const wave=busy&&scene?.mail?.sender===a.id&&t-scene.mail.at<1.65;
         const bend=busy?round((1-cos(beat*1.57))*(side===1?1:1.55)):0;
-        local(0,0,2.6,.025*side*bend,()=>person(a,t,{bend,deskArm:busy?side:0,
-          right:[12,wave?-23:-10+round(sin(beat*3)*2)],left:[-12,wave?-23:-10+round(sin(beat*3)*2)]}));
+        local(0,0,2.6,0,()=>person(a,t,{bend,deskArm:busy?side:0,
+          right:[12,wave?-23:-10+round(sin(beat*3)*2)],left:[-12,wave?-23:-10+round(sin(beat*3)*2)]},.025*side*bend));
         if(a.state!=='working')bubble(a.state,t);
         return;
       }
@@ -8887,8 +9776,8 @@ const Atelier = (() => {
       a.back=a.walking?!!gait.up&&stepping:guest&&(activity==='gaze'||activity==='warm'&&a.y<500);
       a.gaze=a.back?0:a.walking?(stepping?(Math.abs(gait.hx)>.4?Math.sign(gait.hx):0):gait.look):work.idle?work.look:GuildPaths.glance(t,a.seed);
       const lean=stepping?.05*gait.hx*min(1,gait.v/100)+.018*sin(gait.step*.064):0;
-      if(k===0){smithBack(t);p=smithPose(w)}
-      if(k===1){runeWheel(t);p={left:[-14,round(-16+sin(w*3)*3)],right:[14,round(-16+cos(w*2.3)*3)]}}
+      if(k===0){pixel(grain,()=>smithBack(t));p=smithPose(w)}
+      if(k===1){pixel(grain,()=>runeWheel(t));p={left:[-14,round(-16+sin(w*3)*3)],right:[14,round(-16+cos(w*2.3)*3)]}}
       if(k===2)p={left:[-11,-14],right:[13,round(-18+sin(w*3)*4)]};
       if(k>=3)p={right:[12,round(-14+sin(w*3)*2+sin(w*1.3))]};
       if(k===6){
@@ -8909,11 +9798,12 @@ const Atelier = (() => {
       const finishing=k>=0&&k<6&&phase>=14.5;
       if(finishing)p={left:[-13,-14],right:[15,-14-round(4*sin(Math.PI*(phase-14.5)/4.5))]};
       if(k>=3&&!stations(a))setup(a,t,0);
-      local(0,0,2.6,k===6?.065+.06*sin(t*5):lean,()=>person(a,t,p));
+      local(0,0,2.6,0,()=>person(a,t,p,k===6?.065+.06*sin(t*5):lean));
       if(thing){
-        if(thing.act==='gaze')pause('gaze',t);else local(0,0,2.6,0,()=>GuildCurios.draw(kit,thing,age,left,t,...look,region));
+        if(thing.act==='gaze')pixel(grain,()=>pause('gaze',t));else local(0,0,2.6,0,()=>pixel(0,()=>GuildCurios.draw(kit,thing,age,left,t,...look,region),false));
         return;
       }
+      pixel(grain,()=>{
       if(mobile&&a.job!==6)carry(a.job,t);
       if(mobile&&a.job===6){
         pill(10,-20,26,11,ink);pill(12,-18,22,7,'#bb6640');r(17,-23,10,6,gold);r(25,-22,6,4,'#a7dd61');
@@ -8923,6 +9813,7 @@ const Atelier = (() => {
       if(k===2&&!finishing)holo(t);
       if(finishing)finishCraft(k,t,(phase-14.5)/4.5);
       if(k>=6||guest)workbench(a,k,t);
+      });
       if(guest)return;
       if(k<0&&!a.walking&&!mobile){
         if(a.state!=='done')bubble(a.state,t);
@@ -8977,6 +9868,22 @@ const Atelier = (() => {
       });
     });
   }
+  // The five zones on the map of the command desk, in the places they have in the hub:
+  // the hall in the middle, the forge and the library beside it, the observatory above, the yard below.
+  const plots=[[-13,-28,27,7],[-30,-28,16,7],[15,-28,16,7],[-22,-32,45,3],[-22,-20,45,3]];
+  function deskMap(t,zones,region){
+    const [idle,wall]=region==='lab'?['#2b4a63','#6fa9c4']:region==='cave'?['#4d3a63','#a47fc4']:['#d3a662','#8d5a34'];
+    plots.forEach(([x,y,w,h],i)=>{
+      const state=zones?.[i]?.state,pulse=.5+.5*sin(t*4.2);
+      if(state==='waiting')light(x+w/2,y+h/2,13+3*pulse,'#ffb23c77');
+      r(x-1,y-1,w+2,h+2,wall);
+      r(x,y,w,h,state==='waiting'?(pulse>.35?'#ffb43e':'#e2822b'):state==='working'?'#3fbf87':state==='done'?'#6f8ad6':idle);
+      if(state)r(x,y,w,1,state==='waiting'?'#ffe9ae':state==='working'?'#a5f3cb':'#b8c8ff');
+      // One light for everybody at work there, running along the plot.
+      for(let j=0;state==='working'&&j<min(4,zones[i].working);j++)r(x+1+round((t*5+j*w/4+i*3)%(w-3)),y+(h>4?3:1),2,h>4?2:1,'#f2fff4');
+      if(state==='waiting'&&h>4){r(x+(w>>1),y+1,2,3,ink);r(x+(w>>1),y+5,2,1,ink)}
+    });
+  }
   function atlas(t,scene,region){
     const {lerp,clamp}=GuildLife;
     const phase=t%18, toss=phase>=9&&phase<12;
@@ -9004,8 +9911,6 @@ const Atelier = (() => {
       if(lab){
         // A scanning table with two banks of keys.
         for(let j=-30;j<34;j+=6)r(j,-31,1,13,'#32506a');
-        for(let j=-30;j<32;j+=3)r(j,-24+sin(j*.36)*3,2,2,ice);
-        r(round(sin(t)*29),-31,2,13,ivory);
         for(const x of [-69,45]){
           pill(x,-31,24,11,ink);
           for(let j=0;j<12;j++)r(x+2+(j%6)*3,-29+Math.floor(j/6)*4,2,2,j===Math.floor(t*4)%12?ice:trim);
@@ -9018,14 +9923,13 @@ const Atelier = (() => {
             r(x+4*j,-25-h,4,h,base);r(x+4*j,-24-h,2,h-2,lamp);r(x+4*j,-25-h,1,3,ivory);
           }
         }
-        for(let j=-2;j<=2;j++)circle(j*12,-25,5,3,null,j===round(sin(t)*2)?ivory:trim);
       }else{
         for(let j=0;j<3;j++){pill(-60-j,-30-j*2,22,11,ink);r(-59-j,-29-j*2,20,9,ivory)}
         for(let j=0;j<3;j++)r(-58,-32+2*j,7+j*2,1,'#a36842');
         pill(-74,-35,7,9,ink);r(-73,-32,5,3,'#824eb9');cup(57,-26,t);
-        for(let j=0;j<50;j++)r(j-22,-25+sin(j*.4)*3,2,3,'#76a67e');
-        for(const x of [-30,29]){r(x,-34,4,18,'#e19c4e');r(x+1,-34,2,17,ivory)}
+        for(const x of [-35,34]){r(x,-34,4,18,'#e19c4e');r(x+1,-34,2,17,ivory)}
       }
+      deskMap(t,scene.zones,region);
       // Projection is stowed when the pair are using a physical instrument.
       if(Math.floor(t/8)%9<3&&(scene.lead||scene.aide)){
         light(1,-35,34,lamp+'56');
@@ -9074,22 +9978,39 @@ const Atelier = (() => {
       if(p>2.6&&p<5.1)for(let j=0;j<5;j++)sparkle(x+sin(j+t*8)*18,y+cos(j+t*6)*7,ivory,2);
     }
   }
-  function autumn(t,view,region,scene){
+  // One leaf of a gust in the colours of its tree. It tumbles, casts a small shadow and lies down.
+  function petal({x,y,ground,angle,down,tints:[dark,body,bright],alpha}){
+    const high=ground-y;
+    const covered=GuildPaths.behind(g,x,ground,18,high+10);
+    g.save();
+    if(!down){g.globalAlpha=alpha*(.3-.2*Math.min(1,high/50));r(x+high*.2-2,ground+1,4,1,ink)}
+    g.globalAlpha=alpha;
+    if(down)local(x,y,1,0,()=>{r(-3,0,7,1,dark);r(-3,-1,6,1,body);r(-1,-2,3,1,bright)});
+    else local(x,y,1,.9*sin(angle)+.6,()=>{
+      const w=Math.ceil(3*Math.abs(cos(angle)));
+      r(-1,1,1,4,dark);r(-w,-2,2*w+1,4,body);r(-w+1,-3,2*w-1,5,body);
+      r(0,-4,1,5,ivory);r(1,-1,2,2,bright);
+    });
+    g.restore();
+    if(covered)g.restore();
+  }
+  // Leaves that the gate lets in. Each has its line on the floor too, so people hide them.
+  function gusts(t,region,scene,queue){
     const p=region==='lab'?['#89e5cc','#9cdd56','#63eeeb','#fbefb2']:
       region==='cave'?['#c6a4ff','#ff96c5','#ffcc65','#ff8843']:['#fe8136','#ffd452','#ec4942','#ffad38'];
-    // A gust is a short wave, not a constant shower. Each leaf tumbles independently.
-    const wave=t%15;
     const gust=t-scene?.gust;
     if(gust>=0&&gust<6)for(let i=0;i<26;i++){
       const f=(gust-.045*i)/4.8;
       if(f<0||f>1)continue;
       const x=768+sin(i*16.5)*f*(150+i%5*42)+cos(1.8*t+i)*23;
       const y=358+f*(140+i%7*24)+sin(4*t+i)*5;
-      local(x,y,1+i%3*.15,sin(i+t*3),()=>{
+      queue.push([y+8+46*(1-f),()=>local(x,y,1+i%3*.15,sin(i+t*3),()=>{
         const c=p[i%4];
         r(-3,-2,6,4,c);r(-1,-4,2,8,c);r(-4,-1,9,2,c);r(0,-4,1,8,ivory);
-      });
+      })]);
     }
+  }
+  function autumn(t,view,region,scene){
     const flare=t-scene?.fire;
     if(flare>=0&&flare<2){
       const intensity=sin(flare*1.57);
@@ -9098,20 +10019,6 @@ const Atelier = (() => {
         const v=(flare*1.4+i*.33)%1;
         r(211+sin(i*9+v*2)*16,375-v*85*intensity,2,3,i%2?gold:ivory);
       }
-    }
-    for(let i=0;i<54;i++){
-      const localWind=(wave-i%7*.52+15)%15;
-      if(localWind>8.4)continue;
-      const progress=localWind/8.4,angle=t*2.3+i*4.7;
-      const y=i<4?300+progress*200:i%2?progress*390:766+progress*379;
-      const x=(i<4?630+i*71:(i*431)%1540)+sin(angle*.62)*24+progress*(77+46*(globalThis.GuildWeather?.wind(i*23,t)||0))-42;
-      if(i>=4&&['floor','roof'].includes(HubWorld.anchors.cover?.(x,y)))continue;
-      if(!view.covers({x,y}))continue;
-      local(x,y,1,.9*sin(angle)+.6,()=>{
-        const w=Math.ceil(3*Math.abs(cos(angle)));
-        r(-1,1,1,4,'#7e463a');r(-w,-2,2*w+1,4,p[i%4]);r(-w+1,-3,2*w-1,5,p[i%4]);
-        r(0,-4,1,5,ivory);r(1,-1,2,2,p[(i+1)%4]);
-      });
     }
     if(scene?.sky&&scene.sky.weight('night',t)<.2)return;
     for(let i=0;i<24;i++){
@@ -9148,36 +10055,97 @@ const Atelier = (() => {
       }
     });
   }
-  function wildlife(t,view,scene){
-    if(view.covers({x:768,y:148})){
-      for(let i=0;i<3;i++){
-        const a=t*(.33+i*.15)+i*2+Math.PI*2*GuildLife.clamp((t-(scene?.spin??-10))/3),d=34+i*15;
-        const x=768+d*cos(a),y=147+d*(.38*sin(a)-.29*cos(a));
-        const c=[gold,'#f79574',ice][i];
-        light(x,y,13,c+'66');pill(x-4,y-4,9,9,ink);pill(x-3,y-3,7,7,c);
-        r(x-1,y-2,2,2,ivory);
+  // Three small moons of the planet in the observatory. Each one turns, has a light and a dark side and
+  // leaves something behind on its way: the first carries a ring, the second glows from inside and
+  // loses embers, the third drags a tail of ice. The far half of every orbit runs behind the planet.
+  const moonInks=[
+    [['#7a4326','#c97b2f','#ffc65c','#fff2b8'],['#3a1626','#8d2f36','#f0693f','#ffd48a'],['#235a86','#4fb0d8','#a6efff','#ffffff']],
+    [['#4b2670','#8a4cc0','#d49bff','#fbe6ff'],['#5c1740','#b7356f','#ff86b4','#ffe0ec'],['#0f5a5c','#2aa39a','#83f0d8','#f0fff8']],
+    [['#2c5670','#5f9fb4','#c3ecf2','#ffffff'],['#6b2f1c','#c9612e','#ffb35c','#fff0c4'],['#1d4c8a','#3c8fe0','#8fe0ff','#f4ffff']]
+  ];
+  function moons(t,region,turned){
+    const kind=region==='cave'?1:region==='lab'?2:0,cx=768,cy=150,rush=turned<1?Math.sin(turned*Math.PI):0;
+    const turn=turned*turned*(3-2*turned),chance=k=>{const n=sin(k*127.1+7.3)*43758.5453;return n-Math.floor(n)};
+    const way=(i,q)=>{const d=34+i*15;return [cx+d*cos(q),cy-3+d*(.38*sin(q)-.29*cos(q)),sin(q)>0]};
+    // A dot of the path or the tail. What lies behind the planet is not drawn.
+    const spot=(x,y,front,c,alpha,w=1,h=1)=>{
+      x=round(x);y=round(y);if(alpha<=.02||!front&&Math.hypot(x-cx,y-cy)<18)return;
+      g.globalAlpha=Math.min(1,alpha);r(x,y,w,h,c);
+    };
+    const one=(i,a)=>{
+      const [X,Y,front]=way(i,a),x=round(X),y=round(Y),c=moonInks[kind][i],R=front?4:3,roll=t*(1.1+i*.35)+rush*4;
+      // Its shadow glides over the planet while it passes in front.
+      if(front)for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++)if(j*j+k*k<11&&Math.hypot(x+3+k-cx,y+4+j-cy)<14.5){g.globalAlpha=.34;r(x+3+k,y+4+j,1,1,'#0c1c3c')}
+      g.globalAlpha=1;
+      if(front||Math.hypot(x-cx,y-cy)>19)light(x,y,14+3*sin(t*2+i*2)+6*rush,c[2]+(front?'70':'40'));
+      const put=(u,v,tone,flat)=>{if(!front&&Math.hypot(u-cx,v-cy)<17.5)return;r(u,v,1,1,flat||c[Math.max(0,Math.min(3,round(tone)))])};
+      const ring=near=>{
+        if(i||kind===2)return;
+        for(let q=0;q<44;q++){const e=q/44*2*Math.PI;if(sin(e)>0!==near)continue;const u=round(cos(e)*(R+4)),v=round(sin(e)*2-cos(e)*1.6),hot=Math.abs((q/44-t*.35%1+1.5)%1-.5)<.06;put(x+u,y+v,hot?3:front?2:1)}
+      };
+      ring(false);
+      if(kind===1){ // a cut stone that turns: its facets take the light one after another
+        for(let j=-R-2;j<=R+2;j++){const b=(R+1)*(1-Math.abs(j)/(R+3)),n=round(b),e=sin(roll)*b;for(let k=-n-1;k<=n+1;k++)put(x+k,y+j,0,Math.abs(k)>n?ink:c[Math.max(0,Math.min(3,round((k<e?2.4:1.1)-(j>0?.8:0)+(Math.abs(k-e)<.6?1:0)-(front?0:.7))))])}
+      }else{
+        for(let j=-R-1;j<=R+1;j++)for(let k=-R-1;k<=R+1;k++){
+          const d=Math.hypot(j,k);if(d>R+1.05)continue;if(d>R+.35){put(x+k,y+j,0,ink);continue}
+          // Longitude on the turning ball gives every moon a face of its own.
+          const flat=Math.sqrt(Math.max(.01,1-(j/(R+.6))**2)),lon=Math.asin(Math.max(-1,Math.min(1,k/(R+.6)/flat)))+roll,mark=sin(lon*2+j*1.3+i)+sin(lon*3-j*.9+i*2);
+          let tone=1.9-(k+j)*.28-(front?0:.6);
+          if(i===1&&kind===0){put(x+k,y+j,mark>.75?2.2+.8*sin(t*3+k)-(front?0:.6):Math.min(1.3,tone-.7));continue}
+          put(x+k,y+j,tone-(mark>.9?.9:0));
+        }
+        if(kind===2&&i===0){ // a probe unfolds two sails and blinks
+          for(const e of [-1,1]){for(let k=R+1;k<R+3;k++)put(x+e*k,y,1);for(let k=R+3;k<R+8;k++)for(let j=-2;j<=2;j++)put(x+e*k,y+j,0,Math.abs(j)===2||k===R+7?'#17344f':(k+j)&1?'#3f86c8':'#79c6f0')}
+          if(t%1.4<.35)put(x,y-R-2,0,'#ff7d6d');else put(x,y-R-2,0,'#7c3b45');
+        }
       }
+      ring(true);
+      // A star of light on its bright side, now and then.
+      const flash=sin(t*.9+i*2.3);if(front&&flash>.9){const n=flash>.97?3:2,u=x-2,v=y-2;for(let k=-n;k<=n;k++){put(u+k,v,3);put(u,v+k,3)}}
+    };
+    const list=[0,1,2].map(i=>{const a=t*(.33+i*.15)+i*2+Math.PI*2*turn;return {i,a,front:sin(a)>0}}).sort((p,q)=>p.front-q.front||sin(p.a)-sin(q.a));
+    g.save();
+    for(const {i,a} of list){
+      const c=moonInks[kind][i];
+      // The path is a fine row of dots, brighter where the moon has just been.
+      for(let k=0;k<48;k++){const q=k/48*2*Math.PI,[x,y,front]=way(i,q),gone=((a-q)/(2*Math.PI)%1+1)%1;spot(x,y,front,c[2],(front?.2:.1)+.4*Math.max(0,1-gone*3)+.25*rush)}
+      const long=[10,16,26][i]+round(18*rush);
+      for(let k=1;k<=long;k++){
+        const f=k/long,[x,y,front]=way(i,a-(5.5+k*1.15)/(34+i*15)),n=chance(k*7+i*31+Math.floor(t*(i===1?5:8)));
+        if(i===1){ // embers swell, sink and go out
+          if(k%2)spot(x+(n-.5)*3*f,y+f*f*7+(n-.5)*2,front,f<.3?c[3]:f<.65?c[2]:c[1],(1-f)*(.5+.5*n),f<.35?2:1,1);
+        }else if(i===2){ // ice: a bright core that thins out, with flakes to both sides
+          const wide=f<.3?2:1;spot(x,y,front,f<.25?c[3]:f<.6?c[2]:c[1],(1-f)*.95,wide,wide);
+          if(n>.72)spot(x+(n-.86)*22*f,y+(chance(k+Math.floor(t*6))-.5)*9*f,front,c[3],(1-f)*.9);
+        }else if(k%3===Math.floor(t*6)%3)spot(x,y-f*1.5,front,c[3],(1-f)*.8);
+      }
+      g.globalAlpha=1;one(i,a);
     }
+    g.restore();
+  }
+  function wildlife(t,view,scene,region){
+    if(view.covers({x:768,y:148}))moons(t,region,GuildLife.clamp((t-(scene?.spin??-10))/3));
     // A bookshop cat on the top shelf, with one flicking ear and tail.
     const [cx,cy]=HubWorld.anchors.archive.cat;
     if(view.covers({x:cx,y:cy})){
-      local(cx,cy,2,0,()=>{
-        const elapsed=t-scene?.cat;
-        if(elapsed>=0&&elapsed<2.8){
-          const k=sin(elapsed*Math.PI/2.8);
-          r(-2,-16-k*5,3,3,'#ff87a7');r(2,-16-k*5,3,3,'#ff87a7');r(-1,-14-k*5,5,2,'#ff87a7');r(1,-12-k*5,1,1,'#ff87a7');
-          g.scale(1+.18*k,1+.36*k);
+      local(cx,cy,1,0,()=>{
+        const elapsed=t-scene?.cat,k=elapsed>=0&&elapsed<2.8?sin(elapsed*Math.PI/2.8):0;
+        if(k){
+          const b=-25-round(k*8);
+          for(const [x,y,w,h] of [[-3,0,3,1],[1,0,3,1],[-4,1,9,3],[-3,4,7,1],[-2,5,5,1],[-1,6,3,1],[0,7,1,1]])r(x-9,b+y,w,h,'#ff87a7');
         }
-        const fur='#ee984c',stripe='#ad4f38',ear=sin(t*4)>.93?1:0;
-        pill(-9,-6,18,7,ink);pill(-8,-6,16,6,fur);
-        r(-1,-6,2,3,stripe);r(3,-6,2,3,stripe);
-        for(let i=0;i<7;i++){
-          const x=7+i,y=-4+sin(t*3+i*.6)*i*.6;
-          r(x,y,2,3,ink);r(x,y+1,2,1,i%4<2?fur:stripe);
-        }
-        for(const x of [-10,-4]){r(x,-10+ear,3,5,ink);r(x+1,-9+ear,1,3,fur)}
-        pill(-11,-7,11,8,ink);pill(-10,-7,9,7,fur);pill(-9,-3,7,3,ivory);
-        r(-9,-4,2,1,ink);r(-4,-4,2,1,ink);r(-6,-3,1,1,stripe);
+        // A cat that is petted stretches by whole pixels.
+        const fur='#ee984c',shine='#ffbd74',shade='#cf7638',stripe='#ad4f38',ear=sin(t*4)>.93?1:0,up=round(3*k);
+        const tail=[...Array(8)].map((_,i)=>[10+i,round(-4+sin(t*3+i*.5)*i*.75)]);
+        for(const [x,y] of tail)r(x,y-1,2,4,ink);
+        pill(-10,-8-up,22,10+up,ink);pill(-9,-7-up,20,8+up,fur);r(-7,-7-up,17,1,shine);r(-8,0,18,1,shade);
+        for(const x of [0,4,8])r(x,-7-up,2,4,stripe);
+        tail.forEach(([x,y],i)=>r(x,y,1,2,i%4<2?fur:stripe));
+        for(const x of [-15,-7]){r(x,-14+ear-up,4,5,ink);r(x+1,-13+ear-up,2,4,fur)}
+        pill(-16,-11-up,14,12+up,ink);pill(-15,-10-up,12,10+up,fur);r(-13,-10-up,8,1,shine);
+        r(-10,-10-up,2,2,stripe);r(-13,-10-up,1,2,stripe);r(-6,-10-up,1,2,stripe);
+        pill(-13,-4-up,8,4+up,ivory);r(-14,-6-up,3,1,ink);r(-8,-6-up,3,1,ink);r(-10,-4-up,2,1,stripe);
       });
     }
   }
@@ -9199,9 +10167,10 @@ const Atelier = (() => {
     });
   }
   // What other modules need to paint people in the same style.
-  const kit={g:()=>g,r,pill,limb,line,circle,light,sparkle,local,book:(x,y,t,s,c)=>book(x,y,t,s*.5,c),flip(d,draw){g.save();if(d<0){g.translate(1,0);g.scale(-1,1)}draw();g.restore()}};
+  const kit={g:()=>g,r,pill,limb,line,circle,light,sparkle,local,grid,tilt,book:(x,y,t,s,c)=>book(x,y,t,s*.5,c),flip:(d,draw)=>d<0?mirror(-1,draw,1):draw()};
   function draw(ctx,actors,t,region,view,focus,scene){
-    g=ctx;g.clearRect(0,0,view.w,view.h);
+    // A frame that failed half-way must not turn the next ones.
+    g=ctx;m=[1,0,0,1,0,0];g.clearRect(0,0,view.w,view.h);
     g.save();g.translate(view.tx,view.ty);g.scale(view.scale,view.scale);
     if(region!=='lab'){
       for(let x of [211,552]){
@@ -9213,9 +10182,9 @@ const Atelier = (() => {
       }
     }
     if(scene?.sky)GuildWeather.animate(g,view,t,scene,region);
-    wildlife(t,view,scene);
+    wildlife(t,view,scene,region);
     GuildFauna.draw(g,view,t,region,scene);
-    if(view.covers({x:1325,y:450}))archive(t,actors.find(a=>a.slot===10),actors.find(a=>a.dest?.activity==='read'&&a.slot<6));
+    if(view.covers({x:1325,y:450}))grid(1325,480,()=>archive(t,actors.find(a=>a.slot===10),actors.find(a=>a.dest?.activity==='read'&&a.slot<6)));
     const pick=scene?.pick;
     if(pick)places(t,pick);else threads(actors,focus,t);
     const visible=actors.filter(a=>view.covers(a));
@@ -9224,12 +10193,13 @@ const Atelier = (() => {
     // One order from back to front for people, robots and the furniture that is drawn live.
     const queue=visible.map(a=>[a.y,()=>{
       if(focus===a.id){
-        circle(a.x,a.y,32,9,'#ffcc7136',gold,1);
+        grid(a.x,a.y,()=>circle(a.x,a.y,32,9,'#ffcc7136',gold,1));
         light(a.x,a.y-20,54,'#ffdd7e58');
         const v=a.y-85+sin(t*5)*2;
-        poly([[a.x-6,v],[a.x+6,v],[a.x,v+6]],gold,ink,1);
+        grid(a.x,v,()=>poly([[a.x-6,v],[a.x+6,v],[a.x,v+6]],gold,ink,1));
       }
       const hidden=(!a.pinned||a.away)&&GuildPaths.behind(g,a.x,a.y);
+      if(a.flag!=null)HearthSignals.pennant(kit,a.x+(a.role==='aide'?15:a.pinned?-31:19),a.y-(a.pinned?103:82),a.flag,t);
       drawActor(a,t,pair.includes(a),scene,region);
       if(hidden)g.restore();
     }]);
@@ -9241,15 +10211,20 @@ const Atelier = (() => {
       const [x,y]=HubWorld.spots[pick.spot],busy=actors.some(a=>!a.walking&&Math.hypot(a.x-x,a.y-y)<34);
       if(!busy)queue.push([y,()=>{g.save();g.globalAlpha=.72;local(x,y,.52*2.6,0,()=>person(pick.agent,t,{}));g.restore()}]);
     }
-    if(view.covers({x:210,y:645}))queue.push([692,()=>kitchen(t,actors.find(a=>a.slot===8&&a.state==='working'))]);
+    if(view.covers({x:210,y:645}))queue.push([692,()=>grid(210,650,()=>kitchen(t,actors.find(a=>a.slot===8&&a.state==='working')))]);
     if(scene){
       if(globalThis.GuildTrophies&&view.covers({x:1066,y:380}))queue.push([404.5,()=>GuildTrophies.shelf(kit,scene,t,region,actors)]);
-      if(view.covers({x:768,y:500}))queue.push([526,()=>atlas(t,scene,region)]);
-      if(view.covers({x:662,y:440}))queue.push([470.5,()=>GuildCurios.board(kit,t,scene,region,hairs)]);
+      if(view.covers({x:768,y:500}))queue.push([526,()=>grid(766,540,()=>atlas(t,scene,region))]);
+      if(view.covers({x:662,y:440}))queue.push([470.5,()=>grid(662,440,()=>GuildCurios.board(kit,t,scene,region,hairs))]);
       if(view.covers(scene.waiter))queue.push([scene.waiter.y,()=>bot(scene.waiter.x,scene.waiter.y,t,'serve',!!scene.delivery)]);
     }
     if(scene?.folk)queue.push(...GuildFolk.layers(kit,scene,t,region,view));
     if(globalThis.GuildVillage)queue.push(...GuildVillage.layers(kit,scene,t,region,view));
+    // Loose leaves take their place among people and furniture by the line they fall to.
+    const plants=scene?.sky?.plants;
+    if(plants)for(const leaf of GuildGrove.petals(t,plants,GuildWeather.wind,HubWorld.anchors))
+      if(view.covers(leaf))queue.push([leaf.ground,()=>petal(leaf)]);
+    gusts(t,region,scene,queue);
     for(const [,show] of queue.sort((a,b)=>a[0]-b[0]))show();
     if(scene){
       courier(scene,t,actors);
@@ -9259,7 +10234,7 @@ const Atelier = (() => {
         const p=GuildLife.clamp((t-tea.at)/.9);
         cup(GuildLife.lerp(tea.from,tea.x,p),GuildLife.lerp(550,tea.y,p)-35*sin(Math.PI*p),t);
       }
-      incident(scene,t);
+      if(scene.crash)grid(scene.crash.x,scene.crash.y,()=>incident(scene,t));
     }
     autumn(t,view,region,scene);
     if(pair.length&&t%5<1.7){
@@ -9447,7 +10422,18 @@ globalThis.HearthJourney=(()=>{
     for(const p of points)if(!p.link&&p.item.parent!==p.item.hero)p.link=heads.get(p.item.parent);
     return points;
   }
-  function stars(g,points,t,power=1,sky=false){
+  // One star with everything it grew from and everything that grew from it.
+  function chain(points,point){
+    const lit=new Set();
+    for(let p=point;p&&!lit.has(p);p=p.link)lit.add(p);
+    const roots=new Set([point]);
+    for(let grown=true;grown;){
+      grown=false;
+      for(const p of points)if(!roots.has(p)&&roots.has(p.link)){roots.add(p);lit.add(p);grown=true}
+    }
+    return points.filter(p=>lit.has(p));
+  }
+  function stars(g,points,t,power=1,sky=false,lit=null){
     if(sky){
       const project=p=>({x:p.x*1.8,y:p.y*.68});
       points=points.map(p=>({...project(p),item:p.item,link:p.link&&project(p.link)}));
@@ -9455,7 +10441,14 @@ globalThis.HearthJourney=(()=>{
     g.save();g.lineWidth=1;g.strokeStyle='#adcafa77';g.beginPath();
     for(const p of points)if(p.link){g.moveTo(p.x,p.y);g.lineTo(p.link.x,p.link.y)}
     g.stroke();
-    for(const {x,y,item} of points){
+    if(lit){
+      g.lineWidth=2;g.strokeStyle='#ffe6a2';g.beginPath();
+      for(const p of points)if(lit.has(p)&&lit.has(p.link)){g.moveTo(p.x,p.y);g.lineTo(p.link.x,p.link.y)}
+      g.stroke();
+    }
+    const strength=power;
+    for(const star of points){
+      const {x,y,item}=star;power=!lit||lit.has(star)?strength:strength*.32;
       const size=(sky?4:3)+item.grade*1.5;
       g.fillStyle=['#ffd6a5','#bdeaff','#ffe778'][item.grade];
       g.globalAlpha=power*(.16+.07*Math.sin(x+t*1.6));
@@ -9476,15 +10469,19 @@ globalThis.HearthJourney=(()=>{
   function courier(g,v,start,end,p){
     const x=start[0]+(end[0]-start[0])*p,y=start[1]+(end[1]-start[1])*p-60*p*(1-p)*4;
     g.save();g.translate(v.tx,v.ty);g.scale(v.scale,v.scale);
-    g.lineWidth=2;g.strokeStyle='#ffe398bd';g.setLineDash([4,8]);g.beginPath();
-    g.moveTo(...start);g.quadraticCurveTo((start[0]+end[0])/2,(start[1]+end[1])/2-120,...end);g.stroke();
-    g.translate(x,y);g.fillStyle='#29172a';g.fillRect(-12,-9,24,18);
-    g.fillStyle='#fff0c9';g.fillRect(-10,-7,20,14);g.setLineDash([]);g.strokeStyle='#9a552f';
-    g.beginPath();g.moveTo(-10,-7);g.lineTo(0,1);g.lineTo(10,-7);g.stroke();
+    // The way ahead as a dotted line of whole pixels, the letter with stepped folds.
+    const n=Math.max(2,Math.ceil(Math.hypot(end[0]-start[0],end[1]-start[1])/11));g.fillStyle='#ffe398bd';
+    for(let i=0;i<=n;i++){
+      const q=i/n,s=2*q*(1-q);
+      g.fillRect(Math.round(start[0]+(end[0]-start[0])*q),Math.round(start[1]+(end[1]-start[1])*q-120*s),3,2);
+    }
+    g.translate(Math.round(x),Math.round(y));g.fillStyle='#29172a';g.fillRect(-12,-9,24,18);
+    g.fillStyle='#fff0c9';g.fillRect(-10,-7,20,14);g.fillStyle='#9a552f';
+    for(let i=0;i<10;i++){const v=-7+Math.round(i*.8);g.fillRect(-10+i,v,1,2);g.fillRect(9-i,v,1,2)}
     g.fillStyle='#d95b36';g.fillRect(-2,-1,5,5);g.restore();
     return [x,y];
   }
-  return {itinerary,constellation,stars,shade,courier};
+  return {itinerary,constellation,chain,stars,shade,courier};
 })();
 
 // Place small commemorative objects in the same depth queue as townsfolk.
@@ -9585,7 +10582,7 @@ globalThis.GuildVillage=(()=>{
   let theme,focus=null,following=null,filter='',historyOpen=false,events=[],team=[],raf=0;
   const log=new HubLog.Journal();
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
-  let quotes=false;
+  let quotes=false,looked=false;
   GuildPaths.shuffle(Date.now()%4e9);
   function selectRoom(){
     if(bridge.type!=='window')return;
@@ -9611,7 +10608,7 @@ globalThis.GuildVillage=(()=>{
   const sky=new GuildWeather.Sky(0),audio=new HearthSound();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const smooth=()=>!!db.speed&&!reduced.matches&&!minimized&&!document.hidden;
-  let journey=null,quiet=null,figures=[];
+  let journey=null,quiet=null,figures=[],star=null;
   const point=a=>[a.x,a.y-50];
   const needs=a=>a.state==='waiting'||a.state==='blocked';
   const outside=a=>quiet!=null&&!needs(a)&&HubWorld.zone(a.x,a.y)!==quiet;
@@ -9703,19 +10700,37 @@ globalThis.GuildVillage=(()=>{
       b.style.left=x/6.4+'%';b.style.top=y/1.76+'%';
       b.title=(hero?.alias||tr(Hall.jobs[item.job]))+' · '+tr(['Бронза','Серебро','Золото'][item.grade])+' · '+new Date(item.at).toLocaleDateString(GuildText.lang);
       b.setAttribute('aria-label',b.title);
+      b.classList.toggle('lit',item===star);
       b.onclick=()=>{
-        const index=scene.trophies.indexOf(item),row=$('honours').children[index];
-        if(!row)return;
-        for(const li of $('honours').children)li.classList.toggle('starred',li===row);
-        row.scrollIntoView({block:'nearest'});row.tabIndex=-1;row.focus?.({preventScroll:true});
+        star=star===item?null:item;atlas();
       };
       links.append(b);
     }
     g.fillStyle='#b9caff66';
     for(let i=0;i<142;i++)g.fillRect((i*183)%640,(i*i*17+31*i)%175,1.6,1.6);
-    HearthJourney.stars(g,figures,0);
+    const chosen=figures.find(p=>p.item===star),lit=chosen&&HearthJourney.chain(figures,chosen);
+    HearthJourney.stars(g,figures,0,1,false,lit&&new Set(lit));
+    starCard(chosen,lit);
+    [...$('honours').children].forEach((li,i)=>li.classList.toggle('starred',!!star&&scene.trophies[i]===star));
     $('progressText').textContent=tr('Завершено')+' · '+count+'  /  '+(next?tr('Дальше')+' · '+tr(next[1])+' ('+next[0]+')':tr('Все украшения открыты'));
     $('visitTown').hidden=!count;
+  }
+  // Nine steps of a long chain, always with the chosen one among them.
+  const around=(list,chosen)=>{const i=Math.max(0,Math.min(list.length-9,list.indexOf(chosen)-4));return list.slice(i,i+9)};
+  // The star that was clicked: whose it is, what it is a part of, and the way to the hero.
+  function starCard(chosen,lit){
+    $('starInfo').hidden=!chosen;if(!chosen)return;
+    const {item}=chosen,hero=team.find(a=>a.key===item.hero),name=key=>team.find(a=>a.key===key)?.alias;
+    $('starFace').replaceChildren(hero?avatar(hero):GuildTrophies.canvas(item.job,item.grade,48,theme));
+    $('starName').textContent=hero?.alias||tr(Hall.jobs[item.job]);
+    $('starMeta').textContent=[GuildTrophies.names[item.job][{ru:0,en:1,fr:2}[GuildText.lang]],tr(['Бронза','Серебро','Золото'][item.grade]),
+      new Date(item.at).toLocaleString(GuildText.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})].join(' · ');
+    $('starChain').replaceChildren(...around(lit.slice().sort((a,b)=>a.item.at-b.item.at),chosen).map(p=>{
+      const b=node('button',p===chosen?'on':'',name(p.item.hero)||tr(Hall.jobs[p.item.job]));
+      b.type='button';b.title=new Date(p.item.at).toLocaleString(GuildText.lang);
+      b.onclick=()=>{star=p.item;atlas()};return b;
+    }));
+    $('starGo').hidden=!hero;$('starGo').onclick=()=>{cabinet.close();locate(hero)};
   }
   let flight=null;
   const view=HubCamera.attach(stage,moveView,()=>{stopFlight();if(journey)finishTrail()},zoomBy);
@@ -9819,6 +10834,7 @@ globalThis.GuildVillage=(()=>{
     el.style.transform='translate('+Math.round(u)+'px,'+Math.round(v)+'px) translate(-50%,-100%)';
   }
   const cabinet=$('cabinet');
+  cabinet.onclose=()=>{star=null};
   function fillCabinet(){
     atlas();
     const records=config().ledger?.items||[],lang={ru:0,en:1,fr:2}[GuildText.lang];
@@ -9854,7 +10870,8 @@ globalThis.GuildVillage=(()=>{
     ['fire',155,424,22,'Раздуть огонь'],
     ['cat',1401,410,19,'Погладить кота'],
     ['feed',340,200,41,'Оставить ягоды'],['play',1196,200,41,'Оставить ягоды'],
-    ['trophies',...GuildTrophies.spot,'Полка трофеев']
+    ['trophies',...GuildTrophies.spot,'Полка трофеев'],
+    ['desk',767,500,19,'Карта пяти зон'],['bell',842,498,13,'Кто ждёт ответа']
   ].map(([key,x,y,r,title])=>{
     const el=node('button','hotspot');
     if(key==='trophies')el.onpointermove=e=>{
@@ -9866,9 +10883,16 @@ globalThis.GuildVillage=(()=>{
       const hero=team.find(a=>a.key===item.hero);
       el.title=[GuildTrophies.names[item.job][{ru:0,en:1,fr:2}[GuildText.lang]],hero?.alias||tr(Hall.jobs[item.job]),new Date(item.at).toLocaleString(GuildText.lang)].join(' · ');
     };
+    if(key==='desk')el.onpointermove=e=>{el.zone=deskZone(el,e);el.title=zoneTitle(el.zone)};
     if(key==='board')el.onpointerenter=el.onpointerleave=e=>{scene.boardHot=e?.type==='pointerenter';draw()};
-    el.onclick=()=>{
+    el.onclick=e=>{
       if(key==='board')return openPlan();
+      if(key==='bell')return nextCall();
+      if(key==='desk'){
+        // From the keyboard the map leads to the zone that needs a person most.
+        const busiest=['waiting','working','done'].map(s=>scene.zones?.findIndex(z=>z.state===s)).find(i=>i>=0);
+        return navigate(...HubWorld.destinations[e?.detail?deskZone(el,e):busiest??0]);
+      }
       if(key==='trophies')return openCabinet();
       if(!db.speed){$('sceneNote').textContent=tr('Выбери частоту анимации');$('sceneNote').hidden=false;return}
       scene[key]=t;audio.accent(key);draw();
@@ -9885,11 +10909,67 @@ globalThis.GuildVillage=(()=>{
       el.title=tr(title);el.setAttribute('aria-label',el.title);
       if(el.hidden)continue;
       const size=Math.max(25,r*2*view.scale);
-      el.style.width=el.style.height=size+'px';
+      el.style.width=(spot.key==='desk'?76*view.scale:size)+'px';el.style.height=size+'px';
+      if(spot.key==='bell'){
+        const waits=team.filter(needs);
+        if(waits.length)el.title=tr('Ждут тебя')+': '+waits.map(a=>a.alias).join(', ');
+        el.setAttribute('aria-label',el.title);
+      }
       el.style.transform='translate('+roundPx(u)+'px,'+roundPx(v)+'px) translate(-50%,-50%)';
     }
   }
   const roundPx=Math.round;
+  function deskZone(el,e){
+    const box=el.getBoundingClientRect(),u=(e.clientX-box.left)/box.width,v=(e.clientY-box.top)/box.height;
+    return v<.3?3:v>.72?4:u<.31?1:u>.69?2:0;
+  }
+  function zoneTitle(i){
+    const z=scene.zones?.[i],name=tr(HubWorld.names(theme)[i]);
+    return !z?.state?name+' · '+tr('Свободно'):name+' · '+[['working','В работе'],['waiting','Ждут тебя'],['done','Отдых']].filter(([k])=>z[k]).map(([k,label])=>tr(label)+' '+z[k]).join(' · ');
+  }
+  const calls=()=>team.filter(needs).sort((a,b)=>a.since-b.since);
+  // The bell on the desk: first whoever has waited longest, then the next one.
+  function nextCall(){
+    const list=calls();
+    scene.rung=t;
+    if(list.length)locate(list[(list.findIndex(a=>a.id===focus)+1)%list.length]);
+    else{$('sceneNote').textContent=tr('Никто не ждёт');$('sceneNote').hidden=false;draw()}
+  }
+  // Marks at the edge of the map for those who wait outside the window or on another page.
+  // They only point. The camera moves after a click.
+  const marks=new Map();
+  function callers(){
+    const box=$('callers'),list=pick?[]:calls(),short=slim;
+    const near=list.map(a=>actors.find(b=>b.id===a.id)).filter(a=>a?.x!=null),far=list.filter(a=>!a.pinned&&a.page!==page);
+    const out=HearthSignals.markers(view,near,short?{l:27,r:27,t:27,b:27}:{l:34,r:34,t:84,b:84}).slice(0,5);
+    for(const m of out)if(!short&&m.x<196&&m.y>view.h-172){if(m.x<60)m.y=view.h-172;else m.x=196}
+    if(far.length)out.push({x:view.w/2,y:view.h-(journey?124:short?30:44),angle:null,ids:far.map(a=>a.id)});
+    const keep=new Set();
+    for(const m of out){
+      const a=team.find(b=>b.id===m.ids[0]),id=(m.angle==null?'page ':'')+a.key+Hall.encode(a.look)+a.charm;keep.add(id);
+      let el=marks.get(id);
+      if(!el){
+        el=node('button','caller');el.type='button';
+        el.append(node('i','ray'),avatar(a),node('b'),node('span'));el.children[2].hidden=el.children[3].hidden=true;marks.set(id,el);box.append(el);
+      }
+      const [ray,,count,name]=el.children;
+      const names=m.ids.map(k=>team.find(b=>b.id===k).alias),said=m.ids.length>1?'+'+(m.ids.length-1):'';
+      if(count.textContent!==said){count.textContent=said;count.hidden=!said}
+      const label=m.angle==null?a.alias+' · '+tr('стр.')+' '+(a.page+1):'';
+      if(name.textContent!==label){name.textContent=label;name.hidden=!label}
+      ray.hidden=m.angle==null;
+      if(m.angle!=null)ray.style.transform='rotate('+Math.round(m.angle*180/Math.PI)+'deg)';
+      const title=names.slice(0,4).join(', ')+' · '+tr(m.ids.length>1?'Ждут тебя':'Ждёт ответа')+' · '+HubLog.elapsed(a);
+      if(el.title!==title){el.title=title;el.setAttribute('aria-label',title)}
+      el.onclick=()=>locate(a);
+      el.style.transform='translate('+roundPx(m.x)+'px,'+roundPx(m.y)+'px) translate(-50%,-50%)';
+    }
+    for(const [id,el] of marks)if(!keep.has(id)){marks.delete(id);el.remove?.()}
+    for(const [id,test] of [['prev',a=>a.page<page],['next',a=>a.page>page]]){
+      const n=far.filter(test).length;
+      if($(id).dataset.wait!==String(n||''))$(id).dataset.wait=String(n||'');
+    }
+  }
   // Choosing a workplace: the whole hub opens, a place lights up under the pointer and a
   // click settles the agent there. Escape, another project or a new page end the choice.
   let pick=null;
@@ -10167,7 +11247,7 @@ globalThis.GuildVillage=(()=>{
       const u=Math.min(1,(t-journey.at)/2.8);
       if(a&&smooth())HearthJourney.courier(frame,view,journey.from,point(a),u*u*(3-2*u));
     }
-    extras();
+    extras();callers();
     if(lastMini<0||t-lastMini>=.25){drawMini();lastMini=t}
   }
   let screenRatio=1;
@@ -10214,6 +11294,123 @@ globalThis.GuildVillage=(()=>{
     stage.classList.toggle('wide',$('dashboard').hidden);
     document.body.classList.toggle('wide',$('dashboard').hidden);resize();
   };
+  // Narrow mode: a small live map, the counters and one line per agent, whoever waits on top.
+  // The Linux window shrinks by itself. Inside Orca the user sets the width of the panel.
+  let slim=false;
+  function narrow(){
+    const own=bridge.type==='window',fits=innerWidth<=620;
+    slim=!!db.slim&&(own||fits);
+    $('slim').hidden=!own&&!fits;$('slim').setAttribute('aria-pressed',String(slim));
+    const label=tr(slim?'Обычный вид':'Узкий режим');$('slim').title=label;$('slim').setAttribute('aria-label',label);
+    document.body.classList.toggle('slim',slim);
+  }
+  $('slim').onclick=()=>{
+    db.slim=!slim;save();narrow();
+    if(bridge.type==='window')window.webkit.messageHandlers.hearth.postMessage(slim?'slim':'wide');
+    if(slim)clearFilters();
+    list();resize();
+  };
+  window.addEventListener('resize',()=>{const before=slim;narrow();if(before===slim)return;if(slim)clearFilters();list();resize()});
+  narrow();if(slim&&bridge.type==='window')window.webkit.messageHandlers.hearth.postMessage('slim');
+  // The chronicle of the shift: the lanes of the day and a short replay on a copy of the map.
+  const shiftBook=$('shift'),replay=$('replay');
+  let day=null,playing=null;
+  const spell=ms=>ms>0?HubLog.elapsed({since:0},ms):'—',hour=time=>new Date(time).toLocaleTimeString(GuildText.lang,{hour:'2-digit',minute:'2-digit'});
+  function openShift(){
+    const now=Date.now(),book=isDemo()?HearthShift.sample(team,now):config().shift;
+    const span=HearthShift.lanes(book,now),order=new Map(team.map((a,i)=>[a.key,a.pinned?i-99:i]));
+    span.rows.sort((a,b)=>(order.get(a.key)??99)-(order.get(b.key)??99));
+    const sum=HearthShift.tally(span,scene.trophies),at=time=>(time-span.from)/(span.to-span.from)*100;
+    day={span,prizes:scene.trophies.filter(row=>row.at>=span.from&&row.at<=span.to).map(row=>({...row,pos:HearthShift.progress(span,row.at)})),
+      heroes:span.rows.map(row=>{const a=team.find(a=>a.key===row.key);return {row,a,face:a&&avatar(a)}}),p:1};
+    const best=team.find(a=>a.key===sum.top);
+    $('shiftSum').replaceChildren(...[['Завершено',sum.done],['В работе',spell(sum.work)],['Ждали тебя',spell(sum.wait)],['Дольше всех работал',best?.alias||'—']].map(([label,value])=>{
+      const li=node('li');li.append(node('b','',value),node('span','',tr(label)));return li;
+    }));
+    const box=$('lanesDay'),scale=node('div','hours'),line=node('i','nowLine');
+    const step=[1,2,3,4,6].find(n=>(span.to-span.from)/3600000/n<=6)*3600000,first=new Date(span.from);first.setMinutes(0,0,0);
+    for(let k=+first+3600000;k<span.to;k+=3600000){
+      if(new Date(k).getHours()%(step/3600000)||at(k)<4||at(k)>95)continue;
+      const mark=node('span','',hour(k));mark.style.left=at(k)+'%';scale.append(mark);
+    }
+    const rows=day.heroes.map(({row,a})=>{
+      const lane=node('div','shiftLane'),who=node('button','shiftHero'),bar=node('div','shiftBar');
+      who.type='button';who.disabled=!a;
+      if(a)who.append(avatar(a));who.append(node('span','',a?.alias||tr('Уже ушёл')));
+      if(a){who.title=a.alias;who.onclick=()=>{const here=team.find(b=>b.key===a.key);shiftBook.close();if(here)locate(here)}}
+      for(const [s,from,to] of row.parts){
+        const part=node('i','s'+s);part.style.left=at(from)+'%';part.style.width=Math.max(.4,at(to)-at(from))+'%';
+        part.title=tr(['Отдых','В работе','Ждали тебя'][s])+' · '+hour(from)+'–'+hour(to)+' · '+spell(to-from);bar.append(part);
+      }
+      for(const item of day.prizes)if(item.hero===row.key){
+        const star=node('b','shiftStar','✦');star.style.left=at(item.at)+'%';star.title=tr('ход завершён')+' · '+hour(item.at);bar.append(star);
+      }
+      lane.append(who,bar);return lane;
+    });
+    const rail=node('div','rail');rail.append(line);day.line=line;
+    box.replaceChildren(scale,...rows,rail);
+    const empty=!rows.length;
+    if(empty)box.replaceChildren(node('p','',tr('Летопись начинается с этой минуты')));
+    $('play').disabled=$('moment').disabled=empty;
+    replay.width=720;replay.height=540;
+    if(!shiftBook.open)shiftBook.showModal();
+    moment(1);
+    if(!empty&&smooth())play();else playLabel();
+  }
+  function moment(p){
+    day.p=Math.max(0,Math.min(1,p));
+    const {span}=day,time=HearthShift.clock(span,day.p),g=replay.getContext('2d'),k=720/map.width;
+    $('moment').value=String(Math.round(day.p*1000));$('momentTime').textContent=hour(time);
+    $('moment').setAttribute('aria-valuetext',hour(time));
+    if(day.line)day.line.style.left=(time-span.from)/(span.to-span.from)*100+'%';
+    g.imageSmoothingEnabled=true;g.globalAlpha=1;g.drawImage(map,0,0,720,540);g.fillStyle='#120c2466';g.fillRect(0,0,720,540);
+    const tones=['#8fa9f5','#5fe3a7','#ffc14f'],places=[];
+    for(const {row,a,face} of day.heroes){
+      const s=HearthShift.stateAt(row,time);
+      if(s===3||!a)continue;
+      const [x,y]=a.pinned?GuildLife.seats[a.role]:HubWorld.spots[a.slot];
+      places.push({a,s,face,x:Math.min(692,x*k+(a.pinned?(a.role==='lead'?-9:9):(a.page||0)*17)),y:y*k});
+    }
+    for(const {face,s,x,y} of places.sort((q,w)=>q.y-w.y)){
+      // A ring in steps of two pixels, like the ones on the map.
+      const pulse=s===2?1+.12*Math.sin(day.p*220):1,b=Math.round(4.5*pulse),wide=j=>Math.abs(j)>b?0:Math.round(12.5*pulse*Math.sqrt(1-(j/(b+.5))**2))*2;
+      g.globalAlpha=s?.95:.7;
+      for(let j=-b;j<=b;j++){
+        const n=wide(j),edge=Math.max(2,n-wide(Math.abs(j)+1)),u=Math.round(x),v=Math.round(y)+2*j;
+        g.fillStyle=tones[s]+'55';g.fillRect(u-n,v,2*n,2);g.fillStyle=tones[s];g.fillRect(u-n,v,edge,2);g.fillRect(u+n-edge,v,edge,2);
+      }
+      g.imageSmoothingEnabled=false;g.drawImage(face,x-23,y-49,46,49);
+      if(s===2){g.fillStyle='#2b1730';g.fillRect(x+13,y-58,15,18);g.fillStyle='#ffc14f';g.fillRect(x+19,y-55,4,7);g.fillRect(x+19,y-46,4,3)}
+    }
+    // A finished turn leaves a star that rises for a moment.
+    g.globalAlpha=1;
+    for(const item of day.prizes){
+      const past=day.p-item.pos,who=places.find(o=>o.a.key===item.hero);
+      if(past<0||past>.05||!who)continue;
+      const f=past/.05,y=who.y-56-34*f;g.globalAlpha=1-f*f;g.fillStyle='#fff1b8';
+      for(const [dx,dy,w,h] of [[-2,-9,4,18],[-9,-2,18,4],[-4,-4,8,8]])g.fillRect(who.x+dx,y+dy,w,h);
+    }
+    g.globalAlpha=1;
+  }
+  function playLabel(){
+    $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(playing?'M8 5v14M16 5v14':'M7 4l13 8-13 8z')+'"/></svg>';
+    const label=tr(playing?'Пауза':'Повтор дня');$('play').title=label;$('play').setAttribute('aria-label',label);
+  }
+  function play(){
+    const run=playing={start:performance.now(),from:day.p>=1?0:day.p,last:0};playLabel();
+    const frame=now=>{
+      if(playing!==run||!shiftBook.open)return;
+      if(document.hidden||minimized)return stopReplay();
+      if(now-run.last>40){run.last=now;moment(run.from+(now-run.start)/16000)}
+      if(day.p>=1)stopReplay();else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  function stopReplay(){playing=null;playLabel()}
+  $('chronicle').onclick=openShift;
+  $('play').onclick=()=>{if(playing)stopReplay();else play()};
+  $('moment').oninput=()=>{if(playing)stopReplay();moment(+$('moment').value/1000)};
+  shiftBook.onclose=()=>{playing=null;day=null};
   // The pocket atlas reuses the map puppets. Only the current page runs,
   // at most 8 frames/s, and the map takes a break while the book is open.
   const guide=$('guide'),habitats=['Лес','Небо','Река'];
@@ -10349,7 +11546,7 @@ globalThis.GuildVillage=(()=>{
     const hit=node('button','actor');hit.dataset.state=a.state;
     if(a.pinned)hit.dataset.duty=a.role;
     hit.append(node('span','',a.pinned?(a.role==='lead'?'♛ ':'✦ ')+tr(roles[a.role]):a.alias));
-    hit.title=a.alias+' · '+tr(roles[a.role]||Hall.jobs[a.job]);
+    hit.title=a.alias+' · '+tr(roles[a.role]||Hall.jobs[a.job])+(a.branchFlag!=null?' · ⑂ '+a.branch:'');
     hit.setAttribute('aria-label',hit.title+' · '+tr(Hall.statuses[a.state]));
     hit.classList.toggle('current',focus===a.id);
     terminalMenu(hit,a);hit.onclick=()=>customize(a);$('buttons').append(hit);a.button=hit;
@@ -10378,6 +11575,13 @@ globalThis.GuildVillage=(()=>{
     const place=a.slot===8?tr('Кухня'):a.slot===10?tr('Звёздный архив'):tr(HubWorld.names(theme)[zone]);
     a.location.textContent=occupation+(zone?' · '+place:'');
     a.location.title=[occupation,a.agent,place].join(' · ');
+  }
+  // The pennants go together with the names under the heroes.
+  function hoist(){for(const a of team)a.flag=db.names?a.branchFlag:null}
+  function flagged(el,a){
+    if(a.branchFlag==null)return el;
+    const {color,shape}=HearthSignals.look(a.branchFlag);
+    el.style.setProperty?.('--flag',color);el.dataset.flag=shape;return el;
   }
   const expanded=new Set();
   function clearFilters(){
@@ -10416,7 +11620,7 @@ globalThis.GuildVillage=(()=>{
     if(a.tool&&a.state==='working')time.append(node('span','tool',' · '+a.tool));
     if(a.pinned)card.dataset.duty=a.role;
     copy.append(name,line,meta,time);
-    if(a.branch){const branch=node('div','branch','⑂ '+a.branch);branch.title=a.branch;copy.append(branch)}find.append(av,copy);
+    if(a.branch){const branch=node('div','branch','⑂ '+a.branch);branch.title=a.branch;copy.append(flagged(branch,a))}find.append(av,copy);
     find.title=[a.title||Hall.jobs[a.job],a.agent,updateModel(a),a.tool,a.source].filter(Boolean).join(' · ');find.onclick=()=>locate(a);
     const editBtn=node('button','edit');
     editBtn.innerHTML='<svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1 1-5zM14 6l4 4"/></svg>';
@@ -10496,9 +11700,12 @@ globalThis.GuildVillage=(()=>{
   }
   $('history').onclick=()=>{historyOpen=!historyOpen;showHistory()};
   setInterval(()=>{
+    // A day nobody asked about is over for every project.
+    for(const cfg of Object.values(db.config))if(cfg.shift?.at<Date.now()-86400000)delete cfg.shift;
     if(Object.values(db.config).map(cfg=>HearthLedger.prune(cfg)).some(Boolean)){
       scene.trophies=config().ledger?.items||[];figures=HearthJourney.constellation(scene.trophies);save();if(cabinet.open)fillCabinet();
     }
+    if(!isDemo()&&!issue&&team.length&&!minimized&&!document.hidden&&HearthShift.note(config(),team))save();
     if(!minimized&&!document.hidden)for(const a of team)if(a.age)a.age.textContent=' · '+HubLog.elapsed(a);
   },15000);
   function render(){
@@ -10540,6 +11747,13 @@ globalThis.GuildVillage=(()=>{
       if(!person?.alias)a.alias=GuildText.name(a.alias);
       if(demo&&!a.customTitle)a.title=tr(a.title);
     }
+    const colours=HearthSignals.flags(team.map(a=>a.branch),settings.flags);
+    if(!demo&&JSON.stringify(colours.book)!==JSON.stringify(settings.flags||[])){settings.flags=colours.book;save()}
+    // One branch for everybody needs no flags.
+    for(const a of team)a.branchFlag=colours.of.size>1&&a.branch?colours.of.get(a.branch):null;
+    hoist();
+    if(!demo&&r&&HearthShift.note(settings,team,Date.now(),changed||looked,!!issue))save();
+    looked=false;
     if(!team.some(a=>a.id===focus))focus=null;
     const workers=team.filter(a=>!a.pinned);
     const total=Math.max(1,Math.ceil(workers.length/Hall.capacity));
@@ -10556,8 +11770,10 @@ globalThis.GuildVillage=(()=>{
     if(changed){journey=null;quiet=null}
     modes();
     if(cabinet.open){if(changed)cabinet.close();else fillCabinet()}
+    if(changed&&shiftBook.open)shiftBook.close();
     actors=team.filter(a=>a.pinned||a.page===page);
     scene.observe(team,actors,demo,t);observeSpeech();
+    scene.zones=HearthSignals.zones(actors,a=>a.pinned?0:HubWorld.zone(...HubWorld.spots[a.slot]));
     for(const a of actors){
       const prev=old.find(b=>b.id===a.id);
       if(prev&&prev.role===a.role)Object.assign(a,{x:prev.x,y:prev.y,dest:prev.dest,path:prev.path,walking:prev.walking,called:prev.called,gait:prev.gait,vacant:prev.slot===a.slot?prev.vacant:null,settled:prev.slot===a.slot&&prev.settled});
@@ -10582,7 +11798,7 @@ globalThis.GuildVillage=(()=>{
     $('buttons').classList.toggle('noNames',!db.names);
     $('tags').setAttribute('aria-pressed',String(db.names));
   }
-  tags();$('tags').onclick=()=>{db.names=!db.names;tags();placeSeats();save()};
+  tags();$('tags').onclick=()=>{db.names=!db.names;tags();hoist();placeSeats();draw();save()};
   $('full').hidden=!document.fullscreenEnabled;
   $('full').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -10698,8 +11914,8 @@ globalThis.GuildVillage=(()=>{
   document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   $('editor').onclose=()=>{edit=null;last=0;tick()};
   $('newRoom').onclose=()=>{last=0;tick()};
-  window.hearthHidden=value=>{minimized=value;last=0;tick()};
-  document.addEventListener('visibilitychange',()=>{last=0;tick();if(!document.hidden&&!isDemo())refresh?.()});
+  window.hearthHidden=value=>{minimized=value;looked||=!value;last=0;tick()};
+  document.addEventListener('visibilitychange',()=>{looked||=!document.hidden;last=0;tick();if(!document.hidden&&!isDemo())refresh?.()});
   let previous;
   function receive(data){
     const json=JSON.stringify(data);if(previous===json)return;
@@ -10759,7 +11975,7 @@ globalThis.GuildVillage=(()=>{
     });
     fill($('zone'),areaNames(),$('zone').value);
     fill($('location'),Hall.regions,$('location').value);
-    talks();soundLabel();if(bridge.type==='window')selectRoom();
+    talks();soundLabel();narrow();if(bridge.type==='window')selectRoom();
     save();render();resize();
   };
   render();

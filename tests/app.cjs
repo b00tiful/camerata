@@ -87,6 +87,33 @@ async function workplace(){
   assert.equal(now[lacking].charm,undefined);if(chosen)assert.equal(now[chosen].charm,0)
   assert.equal(JSON.parse(kept[name]).edition,5)
 }
+// Who waits is marked at the edge, the bell and the desk map lead there, the day can be replayed.
+async function signs(){
+  const store={},{el,env,document}=await boot(null,store),spot=k=>el.stage.children.filter(e=>e.className==='hotspot').find(e=>e.dataset.spot===k||e.title===k)
+  el.lang.value='ru';el.lang.onchange()
+  const spots=el.stage.children.filter(e=>e.className==='hotspot'),bell=spots.at(-1),desk=spots.at(-2)
+  assert.match(bell.title,/^Ждут тебя: Ива$/);assert.equal(desk.title,'Карта пяти зон')
+  // Iva waits in the observatory, outside the first view.
+  const mark=el.callers.children.at(-1);assert.equal(mark.className,'caller');assert.match(mark.title,/^Ива · Ждёт ответа · 3 мин$/)
+  mark.onclick();assert.equal(el.zone.value,'3')
+  el.zone.value='4';el.zone.onchange();bell.onclick();assert.equal(el.zone.value,'3')
+  desk.getBoundingClientRect=()=>({left:0,top:0,width:100,height:50})
+  desk.onpointermove({clientX:10,clientY:25});assert.match(desk.title,/ · В работе \d/)
+  desk.onpointermove({clientX:50,clientY:5});assert.match(desk.title,/Ждут тебя 1/)
+  desk.onclick({detail:1,clientX:50,clientY:48});assert.equal(el.zone.value,'4')
+  desk.onclick({detail:0});assert.equal(el.zone.value,'3')
+  // The chronicle: one lane for everybody, the slider moves the clock and stops the replay.
+  el.chronicle.onclick();assert.equal(el.shift.open,true);assert.equal(el.shiftSum.children.length,4)
+  const lanes=el.lanesDay.children.filter(e=>e.className==='shiftLane');assert.equal(lanes.length,10)
+  assert.ok(lanes.every(lane=>lane.children[1].children.length>2))
+  const end=el.momentTime.textContent;el.moment.value='100';el.moment.oninput();assert.notEqual(el.momentTime.textContent,end)
+  lanes[3].children[0].onclick();assert.equal(el.shift.open,false)
+  // The demo day is never written down. Narrow mode is remembered.
+  assert.equal(JSON.stringify(store).includes('\\"shift\\"'),false)
+  assert.equal(el.slim.hidden,true);env.innerWidth=400
+  el.slim.onclick();await settle();assert.equal(JSON.parse(Object.values(store)[0]).slim,true);assert.equal(el.slim['aria-pressed'],'true')
+  el.slim.onclick();await settle();assert.equal(JSON.parse(Object.values(store)[0]).slim,false)
+}
 // One room per repository, a visible reason for every gap and a viewer that never mixes agents.
 async function grouped(){
   const subs={},hash=(await boot(null)).env.Hall.hash
@@ -204,6 +231,26 @@ function nature(env){
       assert.deepEqual(draw('leaves',t),draw('leaves',t))
     }
     assert.ok(most<=16&&(region==='cave'||most>0),region+' '+most)
+    // The large leaves of a gust begin at a crown and end at the foot of the same tree.
+    const trees=f.crowns.filter(c=>c.power>=.5&&!c.needles);let count=0
+    if(region==='guild')assert.ok(f.crowns.some(c=>c.needles),'Firs are marked')
+    // The lashes of a willow swing at their ends, its top stays. Other crowns bend from the foot.
+    const willows=f.crowns.filter(c=>c.weeps);assert.equal(willows.length>0,region!=='cave')
+    for(const c of willows.slice(0,2)){
+      let top=0,ends=0;const g={drawImage:(_,sx,sy,w,h,x,y)=>{if(sx!==c.leaf[0]||w!==c.w)return;const d=Math.abs(x-c.x);if(sy-c.leaf[1]<c.h*.12)top=Math.max(top,d);if(sy-c.leaf[1]>c.h*.8)ends=Math.max(ends,d)}}
+      for(let t=0;t<12;t+=.5)grove.canopy(g,{scale:1,ty:0},t,{...f,sheet:{},crowns:[c]},weather.wind,()=>true)
+      assert.ok(top<=1&&ends>=1&&ends<=7,region+' '+top+' '+ends)
+    }
+    for(let t=0;t<90;t+=.9){
+      const now=grove.petals(t,f,weather.wind,anchors)
+      assert.ok(now.length<=48);count+=now.length
+      assert.deepEqual(now,grove.petals(t,f,weather.wind,anchors))
+      for(const p of now){
+        assert.ok(trees.some(c=>p.ground>=c.foot[1]+3&&p.ground<=c.foot[1]+27&&p.y>=c.y-3&&p.y<=p.ground+1&&p.x>c.x-20&&p.x<c.x+c.w+190),region+' '+JSON.stringify(p))
+        if(p.down)assert.ok(!['floor','roof'].includes(anchors.cover(p.x,p.ground)))
+      }
+    }
+    assert.ok(count>60,region+' '+count)
   }
   let quiet=0,peak=0;for(let i=0;i<4000;i++){const w=weather.wind(400,i*.1);quiet+=w<.35;peak=Math.max(peak,w)}
   assert.ok(quiet>2400&&peak>.8&&peak<1.4)
@@ -226,7 +273,11 @@ async function main(){
   assert.match(modes.progressText.textContent,/14/)
   assert.equal(modes.starLinks.children.length,14)
   modes.starLinks.children[0].onclick()
-  assert.equal(modes.honours.children[13].tabIndex,-1)
+  // A star shows its hero and the whole chain, a step of the chain leads on, a second click lets go.
+  assert.equal(modes.starInfo.hidden,false);assert.ok(modes.starName.textContent)
+  assert.ok(modes.starChain.children.length>1&&modes.starChain.children.length<=9)
+  modes.starLinks.children[0].onclick();assert.equal(modes.starInfo.hidden,true)
+  modes.starLinks.children[5].onclick();modes.starGo.onclick();assert.equal(modes.cabinet.open,false);modes.awards.onclick()
   modes.visitTown.onclick()
   assert.equal(modes.cabinet.open,false)
   assert.equal(el.crew.children.length,10);assert.equal(el.size.textContent,10)
@@ -405,6 +456,7 @@ async function main(){
   assert.match(live.el.notice.textContent,/^$|открытая ветка/)
   await workplace()
   await grouped()
+  await signs()
   const packed=fs.readFileSync(path.resolve(panel,'../../hearth.html'),'utf8')
   const inline=[...packed.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n')
   assert.equal(inline,source,'Rebuild the standalone file with node scripts/pack.cjs')
@@ -413,11 +465,11 @@ async function main(){
   assert.equal(demo.el.size.textContent,20)
   demo.el.crew.children[0].children[0].onclick()
   assert.equal(demo.el.zone.value,'0')
-  // Seven clickable places: team board, gate, orrery, bellows, cat and two clearings. Static mode only explains itself.
+  // Ten clickable places: team board, gate, orrery, bellows, cat, two clearings, trophies, the map and the bell of the desk. Static mode only explains itself.
   const pack=await boot(null,{},inline),spots=pack.el.stage.children.filter(e=>e.className==='hotspot')
   pack.el.lang.value='ru';pack.el.lang.onchange()
-  assert.equal(spots.length,8)
-  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды','Полка трофеев'])
+  assert.equal(spots.length,10)
+  assert.deepEqual(spots.map(e=>e.title),['Рассмотреть доску команды','Впустить листья','Раскрутить планеты','Раздуть огонь','Погладить кота','Оставить ягоды','Оставить ягоды','Полка трофеев','Карта пяти зон','Ждут тебя: Ива'])
   // The large board shows the whole team, ties the strings and leads back to the map.
   spots[0].onclick();assert.equal(pack.el.plan.open,true)
   const notes=[...pack.el.chiefs.children,...pack.el.lanes.children.flatMap(lane=>lane.children.filter(e=>/^note/.test(e.className)))]

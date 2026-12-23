@@ -19,7 +19,7 @@ function check(theme){
     c.getContext=()=>g;open++;return c
   }
   const env={performance,document:{createElement:canvas}};env.globalThis=env;vm.createContext(env)
-  vm.runInContext(['model','world','paths','camera','life','grove','weather','creatures','curios','trophies','folk','art'].map(n=>fs.readFileSync(panel+'/'+n+'.js','utf8')).join('\n'),env)
+  vm.runInContext(['model','world','paths','camera','life','grove','weather','creatures','curios','trophies','folk','pixels','art'].map(n=>fs.readFileSync(panel+'/'+n+'.js','utf8')).join('\n')+'\nglobalThis.Atelier=Atelier',env)
   const {HubWorld:world,GuildWeather:weather,HubCamera:camera,GuildLife:life,GuildTrophies:trophies}=env,W=world.width,H=world.height
 
   // Half an hour has every light, holds each of them and never skips one.
@@ -82,7 +82,41 @@ function check(theme){
       }
     }
   }
-  assert.equal(known.size,theme==='cave'?10:8);assert.ok(world.strip('reef').own.sites.beacon?.length&&world.strip('reef').own.sites.isle?.length>5)
+  assert.equal(known.size,theme==='cave'?10:theme==='guild'?9:8);assert.ok(world.strip('reef').own.sites.beacon?.length&&world.strip('reef').own.sites.isle?.length>5)
+
+  // What hangs in the air round the tower city is whole on its sheet, lit in every hour and moves by whole pixels.
+  assert.equal(!!world.strip('aloft'),theme==='guild')
+  if(theme==='guild'){
+    const {aloft,thread,gap}=world.strip('aloft').own,[,,w,h]=world.extent('aloft');assert.ok(aloft.length>20&&thread[2]>thread[1]&&gap[1]>gap[2])
+    for(const mood of world.moods){
+      const sheet=new Uint32Array(w*h);for(const _ of world.bake('aloft',mood,sheet));
+      aloft.forEach(([u,v,a,b],n)=>{
+        let light=0,full=0;assert.ok(u>=0&&v>=0&&u+a<=w&&v+b<=h)
+        for(let j=0;j<b;j++)for(let i=0;i<a;i++){const p=sheet[(v+j)*w+u+i];if(!(p>>>24))continue;full++;light+=(p&255)+(p>>8&255)+(p>>16&255);assert.ok(i&&j&&i<a-1&&j<b-1,'Piece '+n+' is cut off')}
+        assert.ok(full&&light/full>60,'Piece '+n+' is dark at '+mood+': '+light/full)
+      })
+    }
+    aloft.forEach((q,n)=>{
+      const at=[];for(let t=0;t<60;t+=.25)at.push(sky.float(q,t));
+      for(const [x,y] of at)assert.ok(Number.isInteger(x)&&Number.isInteger(y)&&Math.abs(x)<=4&&Math.abs(y)<=4)
+      at.slice(1).forEach(([x,y],i)=>assert.ok(Math.abs(x-at[i][0])<=1&&Math.abs(y-at[i][1])<=1,'Piece '+n+' jumps'))
+      const still=at.every(([x,y])=>!x&&!y);assert.equal(still,n===8,'Only the strands that grow from the tower stay: '+n)
+    })
+  }
+
+  // The moons of the observatory go round on whole pixels. Behind the planet they are hidden.
+  {
+    const g=canvas().getContext('2d'),close=new camera.View(500,400),mine={guild:'#c97b2f',cave:'#8a4cc0',lab:'#5f9fb4'}[theme];close.zoom=9;close.center(768,150)
+    let left=1e9,right=0,over=0;
+    for(let t=0;t<30;t+=.5){
+      const dots=[];g.fillRect=(x,y)=>{if(g.fillStyle===mine)dots.push([x,y])};env.Atelier.draw(g,[],t,theme,close,null,null)
+      for(const [x,y] of dots){
+        assert.ok(Number.isInteger(x)&&Number.isInteger(y));left=Math.min(left,x);right=Math.max(right,x)
+        if(Math.hypot(x-768,y-150)<14){over++;assert.ok(Math.sin(t*.33)>0,'A moon shines through the planet at '+t)}
+      }
+    }
+    assert.ok(left<740&&right>796&&over>0,[left,right,over].join())
+  }
 
   // The settlement has room to grow: its places are on the map, apart and not under another thing.
   const plots=world.growth[theme],solid=['tree','tent','greenhouse','statue','well','hay','cart','crystal','skull','pool','fire','tower','bed'].flatMap(k=>world.anchors.sites[k]||[])

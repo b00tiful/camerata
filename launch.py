@@ -481,6 +481,23 @@ def run(demo, interval, terminals=False):
             threading.Thread(target=lambda: GLib.idle_add(finish, snapshot(signals)), daemon=True).start()
         return True
 
+    full_size = None
+
+    def shape(slim):
+        # The narrow mode of the panel: a small window that fits beside the work.
+        nonlocal full_size
+        if slim and full_size is None:
+            width, height = window.get_size()
+            wide = window.is_maximized()
+            full_size = (1280, 900, True) if wide else (max(width, 900), height, False)
+            window.unmaximize()
+            window.resize(380, max(640, min(height, 860)) if wide else max(height, 640))
+        elif not slim and full_size:
+            window.resize(*full_size[:2])
+            if full_size[2]:
+                window.maximize()
+            full_size = None
+
     def message(_, result):
         nonlocal active, reading
         value = result.get_js_value().to_string()
@@ -514,6 +531,8 @@ def run(demo, interval, terminals=False):
                 signals.quotes = opts.get("quotes") is True
             except (ValueError, KeyError, TypeError):
                 pass
+        elif value in ("slim", "wide"):
+            shape(value == "slim")
         elif value in ("pause", "refresh"):
             active = value == "refresh"
             if active:
